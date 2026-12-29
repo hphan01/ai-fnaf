@@ -64,6 +64,8 @@ export default defineConfig(() => {
 
           let html = fs.readFileSync(distHtmlPath, 'utf8');
           html = html
+            // Drop dev-only static fallback inside built dist/index.html
+            .replace(/<script\s+data-gh-fallback>[\s\S]*?<\/script>\s*/gi, '')
             // Drop module script tags and crossorigin attrs so file:// loads cleanly
             .replace(
               /<script\s+type="module"[^>]*src="[^"]*"[^>]*><\/script>/gi,
@@ -75,6 +77,7 @@ export default defineConfig(() => {
               '$1'
             );
           fs.writeFileSync(distHtmlPath, html, 'utf8');
+          fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '', 'utf8');
 
           // Mirror just the small compiled JS & CSS into game-bundle/ so root
           // play.html can launch the game straight from a fresh repo clone

@@ -189,13 +189,13 @@ export const REFERENCE_IMAGES: ReferenceImage[] = [
   {
     id: 'bear-source',
     label: 'Source 1 · Bear Suit',
-    src: '/assets/aistudio/image_1955286b.png',
+    src: './assets/aistudio/image_1955286b.png',
     caption: 'Weathered charcoal animatronic body, red eye sockets, open jaw, and exposed chest endoskeleton.',
   },
   {
     id: 'boy-source',
     label: 'Source 2 · Boy Portrait',
-    src: '/assets/aistudio/dustin_fixed_raw_1eb465f1.png',
+    src: './assets/aistudio/dustin_fixed_raw_1eb465f1.png',
     caption: 'Reference facial likeness adapted into haunting unsmiling cel-shaded horror linework.',
   },
 ];

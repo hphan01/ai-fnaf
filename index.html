@@ -15,6 +15,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <script data-gh-fallback>
+      (function () {
+        var host = window.location.hostname || '';
+        var isStatic = window.location.protocol === 'file:' || host.endsWith('.github.io');
+        if (!isStatic) return;
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = './game-bundle/game.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = './game-bundle/game.js';
+        document.body.appendChild(js);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
