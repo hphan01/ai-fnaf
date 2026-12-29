@@ -11,6 +11,7 @@ import {
   formatShiftHour,
 } from './constants';
 import { JumpscareView } from './JumpscareView';
+import { MobileLandscapeGuard, tryForceLandscape } from './MobileLandscapeGuard';
 import { OfficeView } from './OfficeView';
 import { soundEngine } from './soundEngine';
 import { StaticOverlay } from './StaticOverlay';
@@ -78,6 +79,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
 
   const [muted, setMuted] = useState(false);
   const [panNormalized, setPanNormalized] = useState(0);
+  const [portraitPaused, setPortraitPaused] = useState(false);
 
   // Interactive office state
   const [leftDoorClosed, setLeftDoorClosed] = useState(false);
@@ -144,6 +146,8 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
 
   const outageMusicTimerRef = useRef<number | null>(null);
   const previewScareIdxRef = useRef(0);
+  const touchPanRef = useRef<{ startX: number; startPan: number } | null>(null);
+  const panNormalizedRef = useRef(0);
 
   // Keep stateRef synced
   useEffect(() => {
@@ -156,6 +160,10 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     stateRef.current.camOpen = camOpen;
     stateRef.current.activeCam = activeCam;
   }, [gameState, selectedNight, leftDoorClosed, rightDoorClosed, leftLightOn, rightLightOn, camOpen, activeCam]);
+
+  useEffect(() => {
+    panNormalizedRef.current = panNormalized;
+  }, [panNormalized]);
 
   // Start lobby audio immediately on load if allowed, and unlock on first valid user gesture
   useEffect(() => {
@@ -245,6 +253,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
       window.clearTimeout(outageMusicTimerRef.current);
       outageMusicTimerRef.current = null;
     }
+    void tryForceLandscape();
     soundEngine.unlock();
     soundEngine.setThemeMusic('off');
     soundEngine.stopMusicBox();
@@ -456,8 +465,9 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     soundEngine.playNoseHonk();
   }, []);
 
-  // Main simulation tick (10Hz crisp game loop)
+  // Main simulation tick (10Hz crisp game loop; pauses safely if mobile user rotates upright)
   useEffect(() => {
+    if (portraitPaused) return;
     if (gameState !== 'PLAYING' && gameState !== 'POWER_OUTAGE') return;
 
     const interval = window.setInterval(() => {
@@ -758,9 +768,9 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     }, 100);
 
     return () => window.clearInterval(interval);
-  }, [gameState, triggerJumpscare]);
+  }, [gameState, portraitPaused, triggerJumpscare]);
 
-  // Mouse edge panning & keyboard shortcuts
+  // Mouse edge panning, mobile touch swipe panning & keyboard shortcuts
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       const s = stateRef.current;
@@ -769,6 +779,35 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
       const norm = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       const damped = Math.abs(norm) < 0.12 ? 0 : (Math.abs(norm) - 0.12) / 0.88 * Math.sign(norm);
       setPanNormalized(Math.max(-1, Math.min(1, damped)));
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      const s = stateRef.current;
+      if (s.gameState !== 'PLAYING' && s.gameState !== 'POWER_OUTAGE') return;
+      if (s.camOpen || e.touches.length !== 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button')) return;
+      touchPanRef.current = {
+        startX: e.touches[0].clientX,
+        startPan: panNormalizedRef.current,
+      };
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const drag = touchPanRef.current;
+      const s = stateRef.current;
+      if (!drag || e.touches.length !== 1) return;
+      if ((s.gameState !== 'PLAYING' && s.gameState !== 'POWER_OUTAGE') || s.camOpen) {
+        touchPanRef.current = null;
+        return;
+      }
+      const dx = e.touches[0].clientX - drag.startX;
+      const next = drag.startPan - dx / Math.max(220, window.innerWidth * 0.42);
+      setPanNormalized(Math.max(-1, Math.min(1, next)));
+    };
+
+    const handleTouchEnd = () => {
+      touchPanRef.current = null;
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -794,9 +833,17 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     };
 
     window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [toggleCam, toggleDoor, toggleLight]);
@@ -809,8 +856,10 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     (leftLightOn || rightLightOn ? 1 : 0) +
     (camOpen ? 1 : 0);
 
+  let screenView: React.ReactNode;
+
   if (gameState === 'TITLE_MENU') {
-    return (
+    screenView = (
       <TitleScreen
         selectedNight={selectedNight}
         onSelectNight={(cfg) => {
@@ -852,11 +901,9 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         bestNightCleared={bestNightCleared}
       />
     );
-  }
-
-  if (gameState === 'NIGHT_INTRO') {
-    return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center bg-[#040406] text-white select-none">
+  } else if (gameState === 'NIGHT_INTRO') {
+    screenView = (
+      <div className="flex h-dvh w-screen flex-col items-center justify-center bg-[#040406] text-white select-none">
         <p className="font-[var(--font-display)] text-5xl sm:text-6xl font-bold tracking-[0.14em]">
           12:00 AM
         </p>
@@ -865,10 +912,8 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         </p>
       </div>
     );
-  }
-
-  if (gameState === 'JUMPSCARE') {
-    return (
+  } else if (gameState === 'JUMPSCARE') {
+    screenView = (
       <JumpscareView
         killer={killer}
         cutouts={cutouts}
@@ -884,9 +929,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         }}
       />
     );
-  }
-
-  if (gameState === 'GAME_OVER') {
+  } else if (gameState === 'GAME_OVER') {
     const caughtMessage =
       stats.killer === 'outage'
         ? 'Power depleted · Caught by Blackout Bear'
@@ -900,23 +943,23 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         ? 'Left doorway breached · Caught by Indigo Bunny'
         : 'Right doorway breached · Caught by Rusted Bear';
 
-    return (
-      <div className="relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-[#040406] px-6 text-center text-white select-none">
+    screenView = (
+      <div className="relative flex h-dvh w-screen flex-col items-center justify-center overflow-hidden bg-[#040406] px-6 text-center text-white select-none">
         <div className="pointer-events-none absolute inset-0">
           <StaticOverlay opacity={0.48} />
         </div>
         <div className="pointer-events-none absolute inset-0 crt-scanlines" />
         <div className="pointer-events-none absolute inset-0 crt-vignette" />
 
-        <div className="relative z-20 flex max-w-md flex-col items-center gap-5">
-          <h2 className="font-[var(--font-display)] text-6xl sm:text-7xl font-bold uppercase tracking-[0.14em] text-[#ef4444]">
+        <div className="relative z-20 flex max-w-md flex-col items-center gap-4 sm:gap-5">
+          <h2 className="font-[var(--font-display)] text-5xl sm:text-7xl font-bold uppercase tracking-[0.14em] text-[#ef4444]">
             Game Over
           </h2>
           <p className="font-mono text-xs tracking-[0.16em] text-[#d4d9e3]">
             {caughtMessage}
           </p>
 
-          <div className="flex items-center gap-4 border-y border-white/20 py-3 font-mono text-xs tabular-nums text-[#cfd5e1]">
+          <div className="flex items-center gap-4 border-y border-white/20 py-2.5 sm:py-3 font-mono text-xs tabular-nums text-[#cfd5e1]">
             <span>{selectedNight.label}</span>
             <span aria-hidden="true">·</span>
             <span>Reached {formatShiftHour(stats.hourReached)}</span>
@@ -924,7 +967,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
             <span>Power {stats.powerRemaining}%</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:pt-2">
             <button
               type="button"
               onClick={() => startShift(selectedNight)}
@@ -947,22 +990,20 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         </div>
       </div>
     );
-  }
-
-  if (gameState === 'VICTORY') {
+  } else if (gameState === 'VICTORY') {
     const nextNightCfg = NIGHT_CONFIGS.find((n) => n.night === selectedNight.night + 1);
-    return (
-      <div className="relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-[#040406] px-6 text-center text-white select-none">
+    screenView = (
+      <div className="relative flex h-dvh w-screen flex-col items-center justify-center overflow-hidden bg-[#040406] px-6 text-center text-white select-none">
         <div className="pointer-events-none absolute inset-0 crt-vignette" />
-        <div className="relative z-10 flex flex-col items-center gap-5">
-          <p className="font-[var(--font-display)] text-7xl sm:text-8xl font-bold tracking-[0.12em] tabular-nums transition-all duration-700">
+        <div className="relative z-10 flex flex-col items-center gap-4 sm:gap-5">
+          <p className="font-[var(--font-display)] text-6xl sm:text-8xl font-bold tracking-[0.12em] tabular-nums transition-all duration-700">
             {victoryClockRolled ? '6:00 AM' : '5:59 AM'}
           </p>
           <p className="font-mono text-sm uppercase tracking-[0.22em] text-[#f59e0b]">
             {selectedNight.label} Survived
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 border-y border-white/20 py-3 font-mono text-xs tabular-nums text-[#cfd5e1]">
+          <div className="flex flex-wrap items-center justify-center gap-4 border-y border-white/20 py-2.5 sm:py-3 font-mono text-xs tabular-nums text-[#cfd5e1]">
             <span>Power left {stats.powerRemaining}%</span>
             <span aria-hidden="true">·</span>
             <span>Blocked {stats.blockedAttacks}</span>
@@ -970,7 +1011,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
             <span>Cams {stats.camsCheckedCount}</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:pt-2">
             {nextNightCfg ? (
               <button
                 type="button"
@@ -999,132 +1040,139 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         </div>
       </div>
     );
-  }
+  } else {
+    const isPowerOut = gameState === 'POWER_OUTAGE';
 
-  const isPowerOut = gameState === 'POWER_OUTAGE';
+    screenView = (
+      <div className="relative h-dvh w-screen overflow-hidden bg-[#040406] text-white select-none touch-none">
+        {camOpen && !isPowerOut ? (
+          <CameraMonitor
+            activeCam={activeCam}
+            onSelectCam={selectCam}
+            locations={locations}
+            cutouts={cutouts}
+            glitchBurst={glitchBurst}
+          />
+        ) : (
+          <OfficeView
+            panNormalized={panNormalized}
+            leftDoorClosed={leftDoorClosed}
+            rightDoorClosed={rightDoorClosed}
+            leftLightOn={leftLightOn}
+            rightLightOn={rightLightOn}
+            powerOut={isPowerOut}
+            slamTick={slamTick}
+            locations={locations}
+            cutouts={cutouts}
+            onToggleDoor={toggleDoor}
+            onToggleLight={toggleLight}
+            onPosterHonk={handlePosterHonk}
+          />
+        )}
 
-  return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#040406] text-white select-none">
-      {camOpen && !isPowerOut ? (
-        <CameraMonitor
-          activeCam={activeCam}
-          onSelectCam={selectCam}
-          locations={locations}
-          cutouts={cutouts}
-          glitchBurst={glitchBurst}
-        />
-      ) : (
-        <OfficeView
-          panNormalized={panNormalized}
-          leftDoorClosed={leftDoorClosed}
-          rightDoorClosed={rightDoorClosed}
-          leftLightOn={leftLightOn}
-          rightLightOn={rightLightOn}
-          powerOut={isPowerOut}
-          slamTick={slamTick}
-          locations={locations}
-          cutouts={cutouts}
-          onToggleDoor={toggleDoor}
-          onToggleLight={toggleLight}
-          onPosterHonk={handlePosterHonk}
-        />
-      )}
-
-      {/* Subtle top-left controls */}
-      <div className="fixed left-5 top-5 z-40 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-          className="inline-flex h-9 w-9 items-center justify-center rounded border border-white/25 bg-black/55 text-white/85 hover:border-white/60 hover:bg-black/80 cursor-pointer"
-        >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.stopMusicBox();
-            soundEngine.setOfficeAmbient(false);
-            soundEngine.setLightBuzz(false);
-            setGameState('TITLE_MENU');
-          }}
-          className="inline-flex h-9 items-center rounded border border-white/20 bg-black/50 px-3 font-mono text-[11px] uppercase tracking-wider text-white/75 hover:border-white/55 hover:text-white cursor-pointer"
-        >
-          Menu
-        </button>
-      </div>
-
-      {/* Top-Right Digital Clock & Night Readout */}
-      {!isPowerOut && (
-        <div className="pointer-events-none fixed right-7 top-6 z-40 text-right drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-          <p className="font-[var(--font-display)] text-4xl sm:text-5xl font-bold leading-none tracking-wide tabular-nums text-white">
-            {formatShiftHour(currentHourIdx)}
-          </p>
-          <p className="mt-1 font-mono text-sm tracking-[0.16em] text-white/85">
-            {selectedNight.label}
-          </p>
+        {/* Subtle top-left controls */}
+        <div className="fixed left-4 top-3 sm:left-5 sm:top-5 z-40 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+            className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded border border-white/25 bg-black/55 text-white/85 hover:border-white/60 hover:bg-black/80 cursor-pointer"
+          >
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.stopMusicBox();
+              soundEngine.setOfficeAmbient(false);
+              soundEngine.setLightBuzz(false);
+              setGameState('TITLE_MENU');
+            }}
+            className="inline-flex h-10 sm:h-9 items-center rounded border border-white/20 bg-black/50 px-3 font-mono text-[11px] uppercase tracking-wider text-white/75 hover:border-white/55 hover:text-white cursor-pointer"
+          >
+            Menu
+          </button>
         </div>
-      )}
 
-      {/* Bottom-Left Power Left + Usage Meter */}
-      {!isPowerOut && (
-        <div className="pointer-events-none fixed bottom-6 left-7 z-40 flex flex-col gap-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-          <p className="font-[var(--font-display)] text-xl sm:text-2xl font-bold tracking-wide text-white tabular-nums">
-            Power left: {Math.ceil(power)}%
-          </p>
-          <div className="flex items-center gap-2">
-            <span className="font-[var(--font-display)] text-base font-bold uppercase tracking-wider text-white/90">
-              Usage:
-            </span>
-            <div className="flex items-center gap-1" aria-label={`Power usage ${usageBars} out of 4`}>
-              {[1, 2, 3, 4].map((bar) => {
-                const active = bar <= usageBars;
-                const barColor =
-                  bar <= 1
-                    ? 'bg-[#22c55e]'
-                    : bar === 2
-                    ? 'bg-[#84cc16]'
-                    : bar === 3
-                    ? 'bg-[#f59e0b]'
-                    : 'bg-[#ef4444]';
-                return (
-                  <span
-                    key={bar}
-                    className={`h-5 w-3.5 border border-black/70 ${
-                      active ? barColor : 'bg-white/10'
-                    }`}
-                  />
-                );
-              })}
+        {/* Top-Right Digital Clock & Night Readout */}
+        {!isPowerOut && (
+          <div className="pointer-events-none fixed right-4 top-3 sm:right-7 sm:top-6 z-40 text-right drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            <p className="font-[var(--font-display)] text-3xl sm:text-5xl font-bold leading-none tracking-wide tabular-nums text-white">
+              {formatShiftHour(currentHourIdx)}
+            </p>
+            <p className="mt-1 font-mono text-xs sm:text-sm tracking-[0.16em] text-white/85">
+              {selectedNight.label}
+            </p>
+          </div>
+        )}
+
+        {/* Bottom-Left Power Left + Usage Meter */}
+        {!isPowerOut && (
+          <div className="pointer-events-none fixed bottom-3 left-4 sm:bottom-6 sm:left-7 z-40 flex flex-col gap-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            <p className="font-[var(--font-display)] text-lg sm:text-2xl font-bold tracking-wide text-white tabular-nums">
+              Power left: {Math.ceil(power)}%
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="font-[var(--font-display)] text-sm sm:text-base font-bold uppercase tracking-wider text-white/90">
+                Usage:
+              </span>
+              <div className="flex items-center gap-1" aria-label={`Power usage ${usageBars} out of 4`}>
+                {[1, 2, 3, 4].map((bar) => {
+                  const active = bar <= usageBars;
+                  const barColor =
+                    bar <= 1
+                      ? 'bg-[#22c55e]'
+                      : bar === 2
+                      ? 'bg-[#84cc16]'
+                      : bar === 3
+                      ? 'bg-[#f59e0b]'
+                      : 'bg-[#ef4444]';
+                  return (
+                    <span
+                      key={bar}
+                      className={`h-4 w-3 sm:h-5 sm:w-3.5 border border-black/70 ${
+                        active ? barColor : 'bg-white/10'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Golden Bear urgency warning when he appears inside the office! */}
-      {locations.goldenActive && !isPowerOut && (
-        <div className="pointer-events-none fixed left-1/2 top-6 z-40 -translate-x-1/2 font-mono text-sm font-bold uppercase tracking-[0.26em] text-[#fde047] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] animate-rec-blink">
-          IT&apos;S ME · Raise Cameras
-        </div>
-      )}
+        {/* Golden Bear urgency warning when he appears inside the office! */}
+        {locations.goldenActive && !isPowerOut && (
+          <div className="pointer-events-none fixed left-1/2 top-4 sm:top-6 z-40 -translate-x-1/2 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-[#fde047] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] animate-rec-blink">
+            IT&apos;S ME · Raise Cameras
+          </div>
+        )}
 
-      {/* West Hall Sprint warning */}
-      {locations.watcherSprinting && !locations.goldenActive && !isPowerOut && (
-        <div className="pointer-events-none fixed left-1/2 top-6 z-40 -translate-x-1/2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#ff4a4a] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] animate-rec-blink">
-          Footsteps — West Hall
-        </div>
-      )}
+        {/* West Hall Sprint warning */}
+        {locations.watcherSprinting && !locations.goldenActive && !isPowerOut && (
+          <div className="pointer-events-none fixed left-1/2 top-4 sm:top-6 z-40 -translate-x-1/2 font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#ff4a4a] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] animate-rec-blink">
+            Footsteps — West Hall
+          </div>
+        )}
 
-      {/* Wide Bottom CRT Camera Toggle Bar */}
-      {!isPowerOut && (
-        <button
-          type="button"
-          onClick={toggleCam}
-          className="fixed bottom-4 left-1/2 z-40 flex h-11 w-[min(420px,56vw)] -translate-x-1/2 items-center justify-center rounded border-2 border-white/60 bg-white/15 font-mono text-xs font-bold uppercase tracking-[0.28em] text-white backdrop-blur-sm transition-all hover:bg-white/28 hover:border-white cursor-pointer"
-        >
-          {camOpen ? '▼  Close Cameras' : '▲  Open Cameras'}
-        </button>
-      )}
-    </div>
+        {/* Wide Bottom CRT Camera Toggle Bar */}
+        {!isPowerOut && (
+          <button
+            type="button"
+            onClick={toggleCam}
+            className="fixed bottom-2.5 sm:bottom-4 left-1/2 z-40 flex h-11 w-[min(420px,52vw)] -translate-x-1/2 items-center justify-center rounded border-2 border-white/60 bg-white/15 font-mono text-xs font-bold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white backdrop-blur-sm transition-all hover:bg-white/28 hover:border-white cursor-pointer"
+          >
+            {camOpen ? '▼  Close Cameras' : '▲  Open Cameras'}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {screenView}
+      <MobileLandscapeGuard onBlockedChange={setPortraitPaused} />
+    </>
   );
 }

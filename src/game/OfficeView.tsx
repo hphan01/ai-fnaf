@@ -156,7 +156,7 @@ export function OfficeView({
       {/* Wide panning office container */}
       <div
         ref={panoramaRef}
-        className="absolute inset-y-0 left-1/2 h-full w-[142vw] min-w-[1160px] transition-transform duration-150 ease-out will-change-transform"
+        className="absolute inset-y-0 left-1/2 h-full w-[142vw] min-w-[820px] lg:min-w-[1160px] transition-transform duration-150 ease-out will-change-transform"
         style={{
           transform: `translateX(calc(-50% + ${translatePct}%))`,
         }}

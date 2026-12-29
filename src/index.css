@@ -519,7 +519,27 @@
   animation: office-slam 0.18s ease-out;
 }
 
+@keyframes rotate-to-landscape {
+  0%, 16% {
+    transform: rotate(0deg) scale(0.96);
+  }
+  42%, 78% {
+    transform: rotate(-90deg) scale(1);
+  }
+  94%, 100% {
+    transform: rotate(0deg) scale(0.96);
+  }
+}
+
+.animate-rotate-landscape {
+  animation: rotate-to-landscape 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-rotate-landscape {
+    animation: none;
+    transform: rotate(-90deg);
+  }
   .animate-wrap-left,
   .animate-wrap-right,
   .animate-grab-zoom,

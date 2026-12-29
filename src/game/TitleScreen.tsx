@@ -1,6 +1,7 @@
 import { Layers, Lock, Play, RotateCcw, Star, Volume2, VolumeX, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NIGHT_CONFIGS } from './constants';
+import { isMobileDevice } from './MobileLandscapeGuard';
 import { StaticOverlay } from './StaticOverlay';
 import type { CutoutSet, NightConfig } from './types';
 
@@ -39,6 +40,7 @@ export function TitleScreen({
 }: TitleScreenProps) {
   const [heroIdx, setHeroIdx] = useState(0);
   const [isAdmin] = useState<boolean>(hasAdminQueryFlag);
+  const [touchDevice] = useState<boolean>(isMobileDevice);
   const unlockedMaxNight = Math.min(5, bestNightCleared + 1);
 
   const heroFrames = [
@@ -60,7 +62,7 @@ export function TitleScreen({
   const heroSrc = heroFrames[heroIdx % heroFrames.length];
 
   return (
-    <div className="relative flex h-screen w-screen overflow-hidden bg-[#040406] text-white select-none">
+    <div className="relative flex h-dvh w-screen overflow-hidden bg-[#040406] text-white select-none">
       {/* Right-anchored heavy robotic suit peeking through static */}
       <div className="pointer-events-none absolute inset-y-0 right-0 flex w-full items-center justify-end overflow-hidden md:w-[70%]">
         <img
@@ -88,7 +90,7 @@ export function TitleScreen({
       <div className="pointer-events-none absolute inset-0 z-10 crt-vignette" />
 
       {/* Top right utility buttons */}
-      <div className="absolute right-6 top-6 z-30 flex items-center gap-2.5">
+      <div className="absolute right-4 top-3 sm:right-6 sm:top-6 z-30 flex items-center gap-2.5">
         {isAdmin && onOpenStudio && (
           <button
             type="button"
@@ -120,22 +122,22 @@ export function TitleScreen({
       </div>
 
       {/* Left classic FNaF 1 vertical title stack with 5-Night Progression Locks */}
-      <div className="relative z-20 flex h-full w-full max-w-2xl flex-col justify-between px-8 py-12 sm:px-14">
+      <div className="relative z-20 flex h-full w-full max-w-2xl flex-col justify-between overflow-y-auto px-6 py-4 sm:px-10 sm:py-7 lg:px-14 lg:py-12">
         <div>
-          <p className="font-mono text-xs tracking-[0.26em] text-[#dc2626] uppercase">
+          <p className="font-mono text-[11px] sm:text-xs tracking-[0.26em] text-[#dc2626] uppercase">
             Night Shift Surveillance
           </p>
-          <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2.8rem,6.4vw,5.25rem)] font-bold uppercase leading-[0.94] tracking-tight text-white [text-wrap:balance]">
+          <h1 className="mt-1.5 sm:mt-3 font-[var(--font-display)] text-[clamp(2.2rem,5.2vw,5.25rem)] font-bold uppercase leading-[0.94] tracking-tight text-white [text-wrap:balance]">
             Five Nights
             <br />
             <span className="whitespace-nowrap">of Dustin</span>
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-[#b8bfcc]">
+          <p className="mt-2.5 sm:mt-5 max-w-md text-xs sm:text-sm leading-relaxed text-[#b8bfcc]">
             Complete each night to unlock the next shift. Watch the robotic bear, bunny, chicken, and fox across CCTV cameras, hold Pirate Cove, conserve power, and survive until 6:00 AM.
           </p>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5 sm:gap-4 pt-3">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Select night">
             {NIGHT_CONFIGS.map((cfg) => {
               const unlocked = cfg.night <= unlockedMaxNight;
@@ -203,7 +205,9 @@ export function TitleScreen({
           </div>
 
           <p className="font-mono text-[11px] text-[#7a8394]">
-            Controls · Move mouse / A &amp; D to look · Space for Cameras · Q / E for Doors · Z / C for Lights
+            {touchDevice
+              ? 'Controls · Swipe left/right to look · Tap Door/Light switches & Open Cameras'
+              : 'Controls · Move mouse / A & D to look · Space for Cameras · Q / E for Doors · Z / C for Lights'}
           </p>
         </div>
       </div>

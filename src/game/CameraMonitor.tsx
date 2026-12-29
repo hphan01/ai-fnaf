@@ -342,25 +342,25 @@ export function CameraMonitor({
       />
 
       {/* Top-Left Live REC Indicator + Readable Room Name (clear of buttons, clock, and map) */}
-      <div className="pointer-events-none absolute left-8 top-[68px] z-20 flex items-center gap-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+      <div className="pointer-events-none absolute left-5 top-14 sm:left-8 sm:top-[68px] z-20 flex items-center gap-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
         <span
-          className="h-4 w-4 shrink-0 rounded-full bg-[#dc2626] shadow-[0_0_12px_rgba(220,38,38,0.85)] animate-rec-blink"
+          className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 rounded-full bg-[#dc2626] shadow-[0_0_12px_rgba(220,38,38,0.85)] animate-rec-blink"
           aria-hidden="true"
         />
-        <span className="font-mono text-sm font-bold tracking-[0.18em] text-white/90">
+        <span className="font-mono text-xs sm:text-sm font-bold tracking-[0.18em] text-white/90">
           {cam.shortLabel}
         </span>
         <span aria-hidden="true" className="text-white/40">
           ·
         </span>
-        <span className="font-[var(--font-display)] text-xl sm:text-2xl font-bold uppercase tracking-[0.1em] text-white">
+        <span className="font-[var(--font-display)] text-lg sm:text-2xl font-bold uppercase tracking-[0.1em] text-white">
           {cam.name}
         </span>
       </div>
 
       {/* Authentic FNaF 1 Schematic Camera Map (Bottom Right) */}
       <div
-        className="absolute bottom-20 right-6 z-30 h-[220px] w-[296px] sm:h-[240px] sm:w-[330px]"
+        className="absolute bottom-14 right-4 z-30 h-[184px] w-[264px] sm:bottom-16 sm:right-6 sm:h-[210px] sm:w-[300px] lg:bottom-20 lg:h-[240px] lg:w-[330px]"
         role="group"
         aria-label="Facility security camera map"
       >
