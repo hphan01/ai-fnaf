@@ -194,7 +194,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     setRightLightOn(false);
     setGameState('JUMPSCARE');
     s.gameState = 'JUMPSCARE';
-    soundEngine.playJumpscare();
+    soundEngine.playJumpscare(who);
   }, []);
 
   const startShift = useCallback((nightCfg: NightConfig) => {
@@ -367,12 +367,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
       setGlitchBurst(true);
       window.setTimeout(() => setGlitchBurst(false), 220);
     } else {
-      s.lastCamCloseWatcherCheck = 3.2;
+      s.lastCamCloseWatcherCheck = Math.max(0.75, 2.0 - s.night.night * 0.25);
       // Lowering monitor right after seeing Golden Bear on CAM 2B spawns him in your office!
       if (s.goldenPosterCam) {
         s.goldenPosterCam = false;
         s.goldenActive = true;
-        s.goldenKillTimer = 3.0;
+        s.goldenKillTimer = Math.max(1.55, 3.0 - (s.night.night - 1) * 0.35);
         soundEngine.playDoorScareStinger();
       }
     }
@@ -389,15 +389,15 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     setGlitchBurst(true);
     window.setTimeout(() => setGlitchBurst(false), 180);
 
-    // Trigger immediate sprint alarm if you catch Moss Bunny gone on West Hall!
+    // Trigger immediate sprint alarm if you catch Crimson Fox gone on West Hall!
     if (camId === '2A' && s.watcherSprinting) {
       soundEngine.playFootsteps();
-      s.watcherSprintTimer = Math.min(s.watcherSprintTimer, 2.8);
+      s.watcherSprintTimer = Math.min(s.watcherSprintTimer, Math.max(1.8, 2.9 - s.night.night * 0.2));
     }
 
-    // Rare Golden Bear poster hallucination chance on CAM 2B
+    // Rare Golden Bear poster hallucination chance on CAM 2B scales per night
     if (camId === '2B' && STALKER_PATH[s.stalkerIdx] !== '2B' && !s.goldenActive) {
-      const chance = s.night.night === 1 ? 0.14 : s.night.night === 2 ? 0.24 : 0.34;
+      const chance = Math.min(0.48, 0.14 + (s.night.night - 1) * 0.08);
       if (Math.random() < chance) {
         s.goldenPosterCam = true;
         soundEngine.playCreepyLaugh();
@@ -475,7 +475,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         (s.leftLightOn || s.rightLightOn ? 1 : 0) +
         (s.camOpen ? 1 : 0);
 
-      const drainPerSec = (0.14 + (usageBars - 1) * 0.21) * s.night.powerDrainMultiplier;
+      const drainPerSec = (0.16 + (usageBars - 1) * 0.24) * s.night.powerDrainMultiplier;
       s.power = Math.max(0, s.power - drainPerSec * dt);
       setPower(s.power);
 
@@ -545,11 +545,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
           if (s.leftDoorClosed) {
             soundEngine.playDoorBang();
             setSlamTick((t) => t + 1);
-            s.power = Math.max(0, s.power - (s.blockedAttacks === 0 ? 4 : 6));
+            const bangPenalty = 3 + s.night.night + Math.min(4, s.blockedAttacks);
+            s.power = Math.max(0, s.power - bangPenalty);
             s.blockedAttacks += 1;
             s.watcherSprinting = false;
             s.watcherStage = 0;
-            s.watcherCooldown = 14;
+            s.watcherCooldown = Math.max(6, 13 - s.night.night * 1.4);
             setPower(s.power);
           } else {
             triggerJumpscare('watcher');
@@ -558,13 +559,17 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         }
       }
 
-      // 6. Door attack wait timers
+      // 6. Door attack wait timers tighten sharply on harder nights; blocked suits stay closer on Nights 3+
+      const openDoorLimit = Math.max(2.3, 6.2 - s.night.night * 0.78);
+      const closedDoorWait = Math.max(2.6, 4.6 - s.night.night * 0.35);
+      const retreatIdx = s.night.night >= 4 ? 3 : s.night.night >= 3 ? 2 : 1;
+
       if (STALKER_PATH[s.stalkerIdx] === 'LEFT_DOOR') {
         s.stalkerDoorWait += dt;
-        const limit = s.leftDoorClosed ? 4.8 : Math.max(5.5, 8.8 - s.night.night * 0.9);
+        const limit = s.leftDoorClosed ? closedDoorWait : openDoorLimit;
         if (s.stalkerDoorWait >= limit) {
           if (s.leftDoorClosed) {
-            s.stalkerIdx = 1;
+            s.stalkerIdx = retreatIdx;
             s.stalkerDoorWait = 0;
             s.seenLeftThreat = false;
             s.blockedAttacks += 1;
@@ -578,10 +583,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
 
       if (DUSTIN_PATH[s.dustinIdx] === 'RIGHT_DOOR') {
         s.dustinDoorWait += dt;
-        const limit = s.rightDoorClosed ? 4.5 : Math.max(5.0, 8.2 - s.night.night * 0.9);
+        const limit = s.rightDoorClosed
+          ? Math.max(2.4, closedDoorWait - 0.2)
+          : Math.max(2.0, openDoorLimit - 0.3);
         if (s.dustinDoorWait >= limit) {
           if (s.rightDoorClosed) {
-            s.dustinIdx = 1;
+            s.dustinIdx = Math.min(4, retreatIdx + 1);
             s.dustinDoorWait = 0;
             s.seenRightThreat = CHICKEN_PATH[s.chickenIdx] === 'RIGHT_DOOR';
             s.blockedAttacks += 1;
@@ -595,10 +602,10 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
 
       if (CHICKEN_PATH[s.chickenIdx] === 'RIGHT_DOOR') {
         s.chickenDoorWait += dt;
-        const limit = s.rightDoorClosed ? 4.7 : Math.max(5.4, 8.6 - s.night.night * 0.9);
+        const limit = s.rightDoorClosed ? closedDoorWait : openDoorLimit;
         if (s.chickenDoorWait >= limit) {
           if (s.rightDoorClosed) {
-            s.chickenIdx = 1;
+            s.chickenIdx = retreatIdx;
             s.chickenDoorWait = 0;
             s.seenRightThreat = DUSTIN_PATH[s.dustinIdx] === 'RIGHT_DOOR';
             s.blockedAttacks += 1;
@@ -610,18 +617,18 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
         }
       }
 
-      // 7. Periodic AI movement opportunity checks (authentic FNaF 1 4.9s cadence & hourly scaling)
+      // 7. Periodic AI movement opportunity checks — faster cadence & stronger hourly escalation per night
+      const aiTickInterval = Math.max(2.9, 4.4 - (s.night.night - 1) * 0.35);
       s.aiTickAccum += dt;
-      if (s.aiTickAccum >= 4.9) {
+      if (s.aiTickAccum >= aiTickInterval) {
         s.aiTickAccum = 0;
 
-        // Authentic FNaF 1 hourly AI increments:
-        // 2 AM: Bonnie/Indigo Bunny +1
-        // 3 AM: Bonnie +1, Chica/Yellow Chicken +1, Foxy/Crimson Fox +1
-        // 4 AM: Bonnie +1, Chica/Yellow Chicken +1, Foxy/Crimson Fox +1
-        const stalkerBonus = currentHour >= 4 ? 3 : currentHour >= 3 ? 2 : currentHour >= 2 ? 1 : 0;
-        const chickenBonus = currentHour >= 4 ? 2 : currentHour >= 3 ? 1 : 0;
-        const watcherBonus = currentHour >= 4 ? 2 : currentHour >= 3 ? 1 : 0;
+        const hourBonus =
+          currentHour >= 5 ? 4 : currentHour >= 4 ? 3 : currentHour >= 3 ? 2 : currentHour >= 2 ? 1 : 0;
+        const stalkerBonus = hourBonus;
+        const chickenBonus = currentHour >= 5 ? 4 : currentHour >= 4 ? 3 : currentHour >= 3 ? 2 : currentHour >= 2 ? 1 : 0;
+        const watcherBonus = currentHour >= 5 ? 3 : currentHour >= 4 ? 2 : currentHour >= 3 ? 1 : 0;
+        const dustinBonus = currentHour >= 5 ? 3 : currentHour >= 4 ? 2 : currentHour >= 3 ? 1 : 0;
 
         if (STALKER_PATH[s.stalkerIdx] !== 'LEFT_DOOR') {
           const stalkerAi = Math.min(20, s.night.stalkerAiBase + stalkerBonus);
@@ -654,10 +661,10 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
           }
         }
 
-        // Rusted Bear (Freddy role): AI 0 on Nights 1-2 (stays quiet unless power runs out), active Nights 3-5
-        // Watching him on his camera FREEZES him in place!
+        // Rusted Bear (Freddy role): Quiet Night 1 (unless power runs out), relentless Nights 2-5
+        // Watching him directly on his camera FREEZES him in place!
         if (DUSTIN_PATH[s.dustinIdx] !== 'RIGHT_DOOR' && s.night.dustinAiBase > 0) {
-          const dustinAi = Math.min(20, s.night.dustinAiBase);
+          const dustinAi = Math.min(20, s.night.dustinAiBase + dustinBonus);
           const watchedCurrentCam = s.camOpen && s.activeCam === DUSTIN_PATH[s.dustinIdx];
           if (!watchedCurrentCam && Math.random() * 20 < dustinAi) {
             s.dustinIdx = Math.min(DUSTIN_PATH.length - 1, s.dustinIdx + 1);
@@ -673,8 +680,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
           }
         }
 
-        // Crimson Fox (Foxy role): frozen while watching camera monitor or shortly after lowering
-        const lockedByCamera = s.camOpen || s.lastCamCloseWatcherCheck > 0;
+        // Crimson Fox (Foxy role): frozen while watching camera monitor (or briefly after lowering), sprints faster on higher nights
+        const watchingCove = s.camOpen && s.activeCam === '1C';
+        const lockedByCamera =
+          watchingCove ||
+          (s.camOpen && s.night.night <= 3) ||
+          s.lastCamCloseWatcherCheck > 0;
         if (!lockedByCamera && !s.watcherSprinting && s.watcherCooldown <= 0) {
           const watcherAi = Math.min(20, s.night.watcherAiBase + watcherBonus);
           if (watcherAi > 0 && Math.random() * 20 < watcherAi) {
@@ -682,7 +693,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
               s.watcherStage = (s.watcherStage + 1) as 0 | 1 | 2 | 3;
               if (s.watcherStage === 3) {
                 s.watcherSprinting = true;
-                s.watcherSprintTimer = 6.8;
+                s.watcherSprintTimer = Math.max(3.4, 6.0 - (s.night.night - 1) * 0.65);
                 soundEngine.playFootsteps();
               }
             }
