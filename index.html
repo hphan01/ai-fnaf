@@ -22,10 +22,10 @@
         if (!isStatic) return;
         var css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = './game-bundle/game.css';
+        css.href = './public/bundle/game.css';
         document.head.appendChild(css);
         var js = document.createElement('script');
-        js.src = './game-bundle/game.js';
+        js.src = './public/bundle/game.js';
         document.body.appendChild(js);
       })();
     </script>

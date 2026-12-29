@@ -79,10 +79,10 @@ export default defineConfig(() => {
           fs.writeFileSync(distHtmlPath, html, 'utf8');
           fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '', 'utf8');
 
-          // Mirror just the small compiled JS & CSS into game-bundle/ so root
-          // play.html can launch the game straight from a fresh repo clone
+          // Mirror just the small compiled JS & CSS into public/bundle/ so root
+          // index.html (on GitHub Pages) and play.html (locally) can load it
           // without duplicating the 25MB of images.
-          const bundleDir = path.resolve(rootDir, 'game-bundle');
+          const bundleDir = path.resolve(rootDir, 'public/bundle');
           fs.mkdirSync(bundleDir, {recursive: true});
           fs.copyFileSync(
             path.resolve(distJsDir, 'game.iife.js'),

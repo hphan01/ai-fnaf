@@ -6,12 +6,12 @@ A cel-shaded survival horror night-shift game. Survive five escalating nights fr
 
 ### Quickest (no server or install needed)
 
-Open **`play.html`** directly in your browser (double-click it from the repo root). It uses the prebuilt `game-bundle/` scripts and `./src/assets/` images, so it works offline right out of the repo.
+Open **`play.html`** directly in your browser (double-click it from the repo root). It uses the prebuilt `public/bundle/` scripts and `./src/assets/` images, so it works offline right out of the repo.
 
 ### Built `dist/index.html`
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run build
 ```
 
@@ -20,7 +20,7 @@ Then open **`dist/index.html`** directly in your browser (double-click works —
 ### Dev Server
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev
 ```
 
