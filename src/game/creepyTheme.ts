@@ -60,10 +60,12 @@ export class CreepyThemePlayer {
   private stepIndex = 0;
   private mode: ThemeMode = 'off';
   private tension = 1;
+  private lastResyncCtxTime = -1;
 
   public attach(ctx: AudioContext, destination: AudioNode): void {
     if (this.ctx === ctx && this.busGain) return;
     this.ctx = ctx;
+    this.lastResyncCtxTime = -1;
     this.busGain = ctx.createGain();
     this.busGain.gain.value = 0;
     this.busGain.connect(destination);
@@ -107,12 +109,37 @@ export class CreepyThemePlayer {
       if (wasOff) {
         this.stepIndex = 0;
       }
-      this.playCurrentStep();
+      if (this.ctx.state === 'running') {
+        this.lastResyncCtxTime = t;
+        this.playCurrentStep();
+      }
       // ~68 BPM eighth-note grid (440ms per step)
       this.stepTimer = window.setInterval(() => {
         this.playCurrentStep();
       }, 440);
     }
+  }
+
+  public resyncOnResume(): void {
+    if (!this.ctx || !this.busGain || this.mode === 'off') return;
+    if (this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime;
+    if (this.lastResyncCtxTime >= 0 && Math.abs(t - this.lastResyncCtxTime) < 0.12) {
+      return;
+    }
+    this.lastResyncCtxTime = t;
+
+    const targetGain = this.mode === 'lobby' ? 0.36 : this.mode === 'shift' ? 0.2 : 0;
+    this.busGain.gain.cancelScheduledValues(t);
+    this.busGain.gain.setValueAtTime(0.001, t);
+    this.busGain.gain.setTargetAtTime(targetGain, t, 0.2);
+
+    this.stopScheduler();
+    this.stepIndex = 0;
+    this.playCurrentStep();
+    this.stepTimer = window.setInterval(() => {
+      this.playCurrentStep();
+    }, 440);
   }
 
   public stopImmediate(): void {
@@ -133,7 +160,7 @@ export class CreepyThemePlayer {
   }
 
   private playCurrentStep(): void {
-    if (!this.ctx || !this.busGain || this.mode === 'off') return;
+    if (!this.ctx || !this.busGain || this.mode === 'off' || this.ctx.state !== 'running') return;
     const step = CREEPY_THEME_STEPS[this.stepIndex % CREEPY_THEME_STEPS.length];
     const currentStepIdx = this.stepIndex;
     this.stepIndex = (this.stepIndex + 1) % CREEPY_THEME_STEPS.length;

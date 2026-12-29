@@ -29,9 +29,11 @@ export class SoundEngine {
       this.masterGain.connect(this.ctx.destination);
       this.noiseBuffer = this.createNoiseBuffer(this.ctx, 2.2);
       this.screamDistortionCurve = this.createClipCurve(42);
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      this.ctx.addEventListener('statechange', () => {
+        if (this.ctx?.state === 'running' && this.desiredThemeMode !== 'off') {
+          this.themePlayer.resyncOnResume();
+        }
+      });
     }
     if (!this.ambientStarted && this.ctx && this.masterGain) {
       this.startAmbientLoop();
@@ -42,6 +44,20 @@ export class SoundEngine {
         this.themePlayer.setMode(this.desiredThemeMode, this.desiredThemeTension);
       }
     }
+    if (this.ctx.state === 'suspended') {
+      this.ctx
+        .resume()
+        .then(() => {
+          if (this.ctx?.state === 'running' && this.desiredThemeMode !== 'off') {
+            this.themePlayer.resyncOnResume();
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  public isRunning(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   public setThemeMusic(mode: ThemeMode, tension = 1): void {

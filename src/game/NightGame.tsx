@@ -157,17 +157,37 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     stateRef.current.activeCam = activeCam;
   }, [gameState, selectedNight, leftDoorClosed, rightDoorClosed, leftLightOn, rightLightOn, camOpen, activeCam]);
 
-  // Unlock Web Audio on first user interaction anywhere in the lobby or game
+  // Start lobby audio immediately on load if allowed, and unlock on first valid user gesture
   useEffect(() => {
-    const handleFirstGesture = () => {
+    soundEngine.setThemeMusic('lobby', 1);
+    soundEngine.unlock();
+
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'mousedown',
+      'touchstart',
+      'click',
+      'keydown',
+    ];
+
+    const cleanup = () => {
+      events.forEach((evt) => window.removeEventListener(evt, handleGesture, true));
+    };
+
+    const handleGesture = () => {
       soundEngine.unlock();
+      if (soundEngine.isRunning()) {
+        cleanup();
+      }
     };
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
-    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
-    };
+
+    if (!soundEngine.isRunning()) {
+      events.forEach((evt) =>
+        window.addEventListener(evt, handleGesture, { capture: true, passive: true })
+      );
+    }
+
+    return cleanup;
   }, []);
 
   // Keep creepy lobby theme music strictly on the title screen
