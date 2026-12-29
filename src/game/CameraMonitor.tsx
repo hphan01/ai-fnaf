@@ -1,6 +1,6 @@
 import { Volume2 } from 'lucide-react';
 import { CAMERAS, CAMERA_BY_ID } from './constants';
-import { RoboticSuit } from './RoboticSuit';
+import { RoboticSuit, type RoomTone } from './RoboticSuit';
 import { StaticOverlay } from './StaticOverlay';
 import type { AnimatronicLocations, CamId, CutoutSet } from './types';
 
@@ -11,6 +11,33 @@ interface CameraMonitorProps {
   cutouts: CutoutSet;
   glitchBurst: boolean;
 }
+
+const ROOM_TONE_BY_CAM: Partial<Record<CamId, RoomTone>> = {
+  '1A': 'stage',
+  '1B': 'dining',
+  '1C': 'cove',
+  '2A': 'west-hall',
+  '2B': 'west-corner',
+  '3': 'closet',
+  '4A': 'east-hall',
+  '4B': 'east-corner',
+  '5': 'backstage',
+  '7': 'restrooms',
+};
+
+/** Sharp directional fixture light shafts matched to each room's physical lamp position. */
+const ROOM_OVERHEAD_LIGHT: Partial<Record<CamId, string>> = {
+  '1A': 'conic-gradient(from 154deg at 49% 16%, transparent 0deg, rgba(145, 225, 220, 0.14) 22deg, transparent 52deg)',
+  '1B': 'linear-gradient(180deg, rgba(8, 12, 16, 0.25) 0%, transparent 48%, rgba(165, 185, 205, 0.1) 74%, rgba(0, 0, 0, 0.55) 100%)',
+  '1C': 'conic-gradient(from 158deg at 48% 12%, transparent 0deg, rgba(210, 178, 195, 0.12) 18deg, transparent 42deg)',
+  '2A': 'conic-gradient(from 152deg at 50% 10%, transparent 0deg, rgba(175, 215, 255, 0.18) 26deg, transparent 56deg)',
+  '2B': 'conic-gradient(from 156deg at 56% 8%, transparent 0deg, rgba(190, 225, 255, 0.2) 22deg, transparent 48deg)',
+  '3': 'conic-gradient(from 150deg at 56% 6%, transparent 0deg, rgba(255, 232, 160, 0.22) 26deg, transparent 58deg)',
+  '4A': 'conic-gradient(from 152deg at 50% 8%, transparent 0deg, rgba(255, 204, 124, 0.2) 26deg, transparent 54deg)',
+  '4B': 'conic-gradient(from 188deg at 66% 18%, transparent 0deg, rgba(255, 202, 118, 0.22) 32deg, transparent 62deg)',
+  '5': 'conic-gradient(from 156deg at 52% 18%, transparent 0deg, rgba(255, 234, 176, 0.24) 22deg, transparent 50deg)',
+  '7': 'conic-gradient(from 150deg at 54% 8%, transparent 0deg, rgba(155, 240, 238, 0.2) 28deg, transparent 56deg)',
+};
 
 export function CameraMonitor({
   activeCam,
@@ -24,6 +51,8 @@ export function CameraMonitor({
   const stalkerHere = locations.stalker === activeCam;
   const chickenHere = locations.chicken === activeCam;
   const watcherSprintHere = activeCam === '2A' && locations.watcherSprinting;
+  const roomTone: RoomTone = ROOM_TONE_BY_CAM[activeCam] ?? 'west-hall';
+  const roomLight = ROOM_OVERHEAD_LIGHT[activeCam];
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#040507] select-none">
@@ -45,7 +74,7 @@ export function CameraMonitor({
         </div>
       ) : (
         <div className="absolute inset-0 overflow-hidden">
-          <div className="h-full w-[108%] -ml-[4%] animate-cam-pan">
+          <div className="relative h-full w-[108%] -ml-[4%] animate-cam-pan">
             <img
               src={cam.src}
               alt={`${cam.shortLabel} ${cam.name}`}
@@ -56,7 +85,7 @@ export function CameraMonitor({
               }`}
             />
 
-            {/* Pirate Cove "OUT OF ORDER" sign + Cove Watcher stage progression */}
+            {/* Pirate Cove "OUT OF ORDER" sign + Fox masked cleanly behind parted curtains */}
             {cam.isPirateCove && (
               <>
                 <div
@@ -76,29 +105,38 @@ export function CameraMonitor({
                   </div>
                 </div>
 
-                {/* Crimson Fox peeking stiffly from behind Pirate Cove curtains */}
-                {locations.watcherStage === 1 && (
-                  <RoboticSuit
-                    src={cutouts.foxCrimson}
-                    alt="Crimson Fox peeking from behind Pirate Cove curtains"
-                    species="bear"
-                    variant="fox-crimson"
-                    servoDelaySec={-2.5}
-                    className="pointer-events-none absolute left-[38%] top-[24%] h-[44%] w-[24%]"
-                    imgClassName="opacity-84 brightness-[0.58] contrast-[1.35] drop-shadow-[0_0_16px_rgba(255,20,20,0.5)]"
-                  />
-                )}
-                {locations.watcherStage === 2 && (
-                  <RoboticSuit
-                    src={cutouts.foxCrimson}
-                    alt="Crimson Fox stepping out of Pirate Cove"
-                    species="bear"
-                    variant="fox-crimson"
-                    servoDelaySec={-0.8}
-                    className="pointer-events-none absolute left-[35%] top-[14%] h-[68%] w-[28%]"
-                    imgClassName="brightness-[0.78] contrast-[1.32] drop-shadow-[0_0_24px_rgba(255,20,20,0.55)]"
-                  />
-                )}
+                {/* Curtain-masked opening so Crimson Fox actually emerges from between the purple curtains */}
+                <div
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                  style={{
+                    clipPath: 'polygon(36.5% 15%, 59.5% 13%, 59.5% 74%, 36.5% 78%)',
+                    WebkitClipPath: 'polygon(36.5% 15%, 59.5% 13%, 59.5% 74%, 36.5% 78%)',
+                  }}
+                >
+                  {locations.watcherStage === 1 && (
+                    <RoboticSuit
+                      src={cutouts.foxCrimson}
+                      alt="Crimson Fox peeking from behind Pirate Cove curtains"
+                      species="bear"
+                      variant="fox-crimson"
+                      roomTone="cove"
+                      servoDelaySec={-2.5}
+                      className="absolute bottom-[28%] left-[37%] h-[48%] w-[24%]"
+                    />
+                  )}
+                  {locations.watcherStage === 2 && (
+                    <RoboticSuit
+                      src={cutouts.foxCrimson}
+                      alt="Crimson Fox stepping out of Pirate Cove"
+                      species="bear"
+                      variant="fox-crimson"
+                      roomTone="cove"
+                      servoDelaySec={-0.8}
+                      className="absolute bottom-[22%] left-[36%] h-[62%] w-[26%]"
+                    />
+                  )}
+                </div>
+
                 {locations.watcherStage === 3 && (
                   <div className="pointer-events-none absolute left-[39%] top-[34%] font-mono text-2xl sm:text-4xl font-bold tracking-[0.18em] text-[#ff3b3b]/85 animate-light-buzz">
                     IT&apos;S ME
@@ -107,15 +145,17 @@ export function CameraMonitor({
               </>
             )}
 
-            {/* Rusted Bear (Stage Leader -> East Hall -> Right Door) */}
+            {/* Rusted Bear — anchored directly to each room's true floor plane */}
             {dustinHere && !cam.audioOnly && (
               activeCam === '4B' ? (
-                <img
-                  src={cutouts.jumpscareBear}
-                  alt="Rusted Bear spotted close up on East Hall Corner"
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute bottom-[6%] left-[22%] h-[84%] object-contain brightness-[0.9] contrast-[1.3] drop-shadow-[0_0_32px_rgba(220,30,30,0.5)] animate-robot-head-subtle"
+                <RoboticSuit
+                  src={cutouts.bearRust}
+                  alt="Rusted Bear standing in East Hall Corner"
+                  species="bear"
+                  variant="bear-rust"
+                  roomTone="east-corner"
+                  servoDelaySec={-1.8}
+                  className="pointer-events-none absolute bottom-[9%] left-[38%] h-[70%] w-[28%]"
                 />
               ) : (
                 <RoboticSuit
@@ -123,32 +163,32 @@ export function CameraMonitor({
                   alt="Rusted Bear spotted on camera"
                   species="bear"
                   variant="bear-rust"
+                  roomTone={roomTone}
                   servoDelaySec={-1.8}
                   className={`pointer-events-none absolute ${
                     activeCam === '1A'
-                      ? 'bottom-[18%] left-[37%] h-[60%] w-[26%]'
+                      ? 'bottom-[26%] left-[38%] h-[50%] w-[22%]'
                       : activeCam === '1B'
-                      ? 'bottom-[24%] left-[39%] h-[44%] w-[22%]'
+                      ? 'bottom-[38%] left-[44%] h-[36%] w-[18%]'
                       : activeCam === '7'
-                      ? 'bottom-[14%] left-[34%] h-[58%] w-[26%]'
-                      : activeCam === '4A'
-                      ? 'bottom-[14%] left-[38%] h-[54%] w-[24%]'
-                      : 'bottom-[16%] left-[36%] h-[52%] w-[24%]'
+                      ? 'bottom-[10%] left-[38%] h-[58%] w-[24%]'
+                      : 'bottom-[14%] left-[38%] h-[54%] w-[22%]'
                   }`}
-                  imgClassName="brightness-[0.76] contrast-[1.3] drop-shadow-[0_0_24px_rgba(0,0,0,0.95)]"
                 />
               )
             )}
 
-            {/* Indigo Bunny (Left Flank -> West Hall -> Left Door) */}
+            {/* Indigo Bunny — anchored directly to each room's true floor plane */}
             {stalkerHere && !cam.audioOnly && (
               activeCam === '2B' ? (
-                <img
-                  src={cutouts.jumpscareBunny}
-                  alt="Indigo Bunny spotted close up on West Hall Corner"
-                  draggable={false}
-                  referrerPolicy="no-referrer"
-                  className="pointer-events-none absolute bottom-[4%] left-[22%] h-[86%] object-contain brightness-[0.9] contrast-[1.32] drop-shadow-[0_0_24px_rgba(0,0,0,0.95)] animate-robot-head-subtle"
+                <RoboticSuit
+                  src={cutouts.bunnyIndigo}
+                  alt="Indigo Bunny standing in West Hall Corner"
+                  species="bunny"
+                  variant="bunny-indigo"
+                  roomTone="west-corner"
+                  servoDelaySec={-4.1}
+                  className="pointer-events-none absolute bottom-[10%] left-[26%] h-[70%] w-[28%]"
                 />
               ) : (
                 <RoboticSuit
@@ -156,58 +196,94 @@ export function CameraMonitor({
                   alt="Indigo Bunny spotted on camera"
                   species="bunny"
                   variant="bunny-indigo"
+                  roomTone={roomTone}
                   servoDelaySec={-4.1}
                   className={`pointer-events-none absolute ${
                     activeCam === '1A'
-                      ? 'bottom-[17%] left-[20%] h-[64%] w-[24%]'
+                      ? 'bottom-[18%] left-[23%] h-[54%] w-[22%]'
                       : activeCam === '1B'
-                      ? 'bottom-[14%] left-[18%] h-[54%] w-[22%]'
+                      ? 'bottom-[28%] left-[38%] h-[40%] w-[18%]'
                       : activeCam === '5'
-                      ? 'bottom-[10%] left-[40%] h-[66%] w-[26%]'
+                      ? 'bottom-[16%] left-[42%] h-[56%] w-[22%]'
                       : activeCam === '2A'
-                      ? 'bottom-[16%] left-[32%] h-[50%] w-[22%]'
-                      : activeCam === '3'
-                      ? 'bottom-[6%] left-[24%] h-[74%] w-[28%]'
-                      : 'bottom-[15%] left-[31%] h-[56%] w-[24%]'
+                      ? 'bottom-[16%] left-[36%] h-[52%] w-[20%]'
+                      : 'bottom-[8%] left-[44%] h-[62%] w-[24%]'
                   }`}
-                  imgClassName="brightness-[0.74] contrast-[1.32] drop-shadow-[0_0_24px_rgba(0,0,0,0.95)]"
                 />
               )
             )}
 
-            {/* Yellow Chicken (Show Stage -> Dining -> Restrooms -> Kitchen -> East Hall -> Right Door) */}
+            {/* Yellow Chicken — anchored directly to each room's true floor plane */}
             {chickenHere && !cam.audioOnly && (
               <RoboticSuit
                 src={cutouts.chickenYellow}
                 alt="Yellow Chicken spotted on camera"
                 species="bear"
                 variant="chicken-yellow"
+                roomTone={roomTone}
                 servoDelaySec={-3.2}
                 className={`pointer-events-none absolute ${
                   activeCam === '1A'
-                    ? 'bottom-[17%] right-[19%] h-[62%] w-[24%]'
+                    ? 'bottom-[34%] right-[24%] h-[47%] w-[21%]'
                     : activeCam === '1B'
-                    ? 'bottom-[16%] right-[20%] h-[50%] w-[22%]'
+                    ? 'bottom-[34%] left-[52%] h-[37%] w-[18%]'
                     : activeCam === '7'
-                    ? 'bottom-[10%] left-[24%] h-[64%] w-[26%]'
+                    ? 'bottom-[8%] left-[30%] h-[62%] w-[24%]'
                     : activeCam === '4A'
-                    ? 'bottom-[12%] left-[44%] h-[58%] w-[24%]'
-                    : 'bottom-[8%] left-[34%] h-[76%] w-[32%]'
+                    ? 'bottom-[12%] left-[42%] h-[56%] w-[22%]'
+                    : 'bottom-[10%] left-[24%] h-[68%] w-[28%]'
                 }`}
-                imgClassName="brightness-[0.82] contrast-[1.28] drop-shadow-[0_0_24px_rgba(0,0,0,0.95)]"
               />
             )}
 
-            {/* Spare Moss Bunny suit staring silently from Backstage when Indigo Bunny is away */}
+            {/* Empty slumped Moss Bunny suit sitting lifeless on the Backstage concrete floor */}
             {activeCam === '5' && !stalkerHere && (
-              <RoboticSuit
-                src={cutouts.bunnyMoss}
-                alt="Spare Moss Bunny suit standing in Backstage"
-                species="bunny"
-                variant="bunny-moss"
-                stillHead
-                className="pointer-events-none absolute bottom-[12%] left-[39%] h-[60%] w-[24%]"
-                imgClassName="opacity-85 brightness-[0.62] contrast-[1.34] drop-shadow-[0_0_20px_rgba(0,0,0,0.95)]"
+              <div className="pointer-events-none absolute bottom-[17%] left-[41%] flex h-[38%] w-[24%] items-end justify-center">
+                <div className="relative inline-flex max-h-full max-w-full items-end justify-center">
+                  {/* Wide seated floor contact shadow radiating away from the hanging bulb */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-[4%] left-[52%] h-[18%] w-[86%] -translate-x-1/2 rounded-full bg-black/82 blur-[7px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-[1%] left-1/2 h-[8%] w-[72%] -translate-x-1/2 rounded-full bg-black/95 blur-[2px]"
+                  />
+                  <img
+                    src={cutouts.bunnyMoss}
+                    alt="Empty Moss Bunny suit sitting slumped on the Backstage floor"
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    className="block max-h-full max-w-full h-auto w-auto object-contain brightness-[0.6] contrast-[1.3] saturate-[0.72]"
+                  />
+                  {/* Silhouette-locked backstage bulb shadow darkening the seated lower legs */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      maskImage: `url("${cutouts.bunnyMoss}")`,
+                      WebkitMaskImage: `url("${cutouts.bunnyMoss}")`,
+                      maskSize: '100% 100%',
+                      WebkitMaskSize: '100% 100%',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskRepeat: 'no-repeat',
+                      background:
+                        'linear-gradient(180deg, rgba(255, 232, 175, 0.14) 0%, rgba(16, 18, 14, 0.34) 55%, rgba(0, 0, 0, 0.88) 100%)',
+                    }}
+                    className="pointer-events-none absolute inset-0"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Low drifting floor fog in Dining Area passing over animatronic shins for real depth */}
+            {activeCam === '1B' && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-[22%] h-[26%] opacity-45"
+                style={{
+                  background:
+                    'linear-gradient(180deg, transparent 0%, rgba(165, 182, 198, 0.22) 48%, rgba(6, 8, 12, 0.55) 100%)',
+                }}
               />
             )}
 
@@ -219,9 +295,9 @@ export function CameraMonitor({
                   alt="Golden Bear apparition in West Hall Corner"
                   species="bear"
                   variant="bear-golden"
+                  roomTone="west-corner"
                   servoDelaySec={-0.5}
-                  className="pointer-events-none absolute bottom-[6%] left-[26%] h-[78%] w-[32%]"
-                  imgClassName="brightness-[0.86] contrast-[1.38] drop-shadow-[0_0_30px_rgba(234,179,8,0.45)]"
+                  className="pointer-events-none absolute bottom-[10%] left-[28%] h-[70%] w-[28%]"
                 />
                 <div className="pointer-events-none absolute inset-x-0 top-[24%] text-center font-mono text-4xl font-bold tracking-[0.28em] text-[#fde047]/80 animate-rec-blink">
                   IT&apos;S ME
@@ -236,9 +312,18 @@ export function CameraMonitor({
                 alt="Crimson Fox advancing down West Hall"
                 species="bear"
                 variant="fox-crimson"
+                roomTone="west-hall"
                 sprinting
-                className="pointer-events-none absolute bottom-[8%] left-[26%] h-[74%] w-[32%]"
-                imgClassName="brightness-[0.9] contrast-[1.38] drop-shadow-[0_0_30px_rgba(255,30,30,0.75)]"
+                className="pointer-events-none absolute bottom-[10%] left-[31%] h-[68%] w-[28%]"
+              />
+            )}
+
+            {/* Subtle overhead fixture volumetric lighting cone unifying room & suit */}
+            {roomLight && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 mix-blend-screen animate-bulb-flicker"
+                style={{ background: roomLight }}
               />
             )}
           </div>
@@ -247,7 +332,7 @@ export function CameraMonitor({
 
       {/* Analog VHS Static + Scanlines + Curved CRT Border */}
       <div className="pointer-events-none absolute inset-0 z-10">
-        <StaticOverlay opacity={glitchBurst ? 0.78 : cam.audioOnly ? 0.38 : 0.2} />
+        <StaticOverlay opacity={glitchBurst ? 0.78 : cam.audioOnly ? 0.38 : 0.18} />
       </div>
       <div className="pointer-events-none absolute inset-0 z-10 crt-scanlines" />
       <div className="pointer-events-none absolute inset-0 z-10 crt-vignette" />
@@ -256,22 +341,21 @@ export function CameraMonitor({
         className="pointer-events-none absolute inset-4 z-10 border-2 border-white/25"
       />
 
-      {/* Top-Left Live REC Indicator (justified inside actual CCTV camera feed) */}
-      <div className="pointer-events-none absolute left-8 top-8 z-20 flex items-center gap-3">
+      {/* Top-Left Live REC Indicator + Readable Room Name (clear of buttons, clock, and map) */}
+      <div className="pointer-events-none absolute left-8 top-[68px] z-20 flex items-center gap-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
         <span
-          className="h-5 w-5 rounded-full bg-[#dc2626] shadow-[0_0_12px_rgba(220,38,38,0.85)] animate-rec-blink"
+          className="h-4 w-4 shrink-0 rounded-full bg-[#dc2626] shadow-[0_0_12px_rgba(220,38,38,0.85)] animate-rec-blink"
           aria-hidden="true"
         />
-        <span className="font-mono text-sm font-bold tracking-[0.2em] text-white/90">
+        <span className="font-mono text-sm font-bold tracking-[0.18em] text-white/90">
           {cam.shortLabel}
         </span>
-      </div>
-
-      {/* Camera location label above map */}
-      <div className="pointer-events-none absolute bottom-[270px] right-8 z-20 text-right sm:bottom-[292px]">
-        <p className="font-[var(--font-display)] text-2xl font-bold uppercase tracking-[0.12em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+        <span aria-hidden="true" className="text-white/40">
+          ·
+        </span>
+        <span className="font-[var(--font-display)] text-xl sm:text-2xl font-bold uppercase tracking-[0.1em] text-white">
           {cam.name}
-        </p>
+        </span>
       </div>
 
       {/* Authentic FNaF 1 Schematic Camera Map (Bottom Right) */}
@@ -280,7 +364,6 @@ export function CameraMonitor({
         role="group"
         aria-label="Facility security camera map"
       >
-        {/* Room outline boxes */}
         {CAMERAS.map((room) => (
           <div
             key={`box-${room.id}`}
@@ -295,7 +378,6 @@ export function CameraMonitor({
           />
         ))}
 
-        {/* Office "YOU" box */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-[4%] left-[42%] flex h-[10%] w-[11%] items-center justify-center border border-white/80 bg-white/15 font-mono text-[8px] font-bold text-white"
@@ -303,7 +385,6 @@ export function CameraMonitor({
           YOU
         </div>
 
-        {/* Clickable CAM buttons */}
         {CAMERAS.map((room) => {
           const isActive = room.id === activeCam;
           return (

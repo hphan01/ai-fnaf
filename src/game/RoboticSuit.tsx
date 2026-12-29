@@ -8,6 +8,153 @@ export type SuitVariant =
   | 'chicken-yellow'
   | 'fox-crimson';
 
+export type RoomTone =
+  | 'stage'
+  | 'dining'
+  | 'cove'
+  | 'west-hall'
+  | 'west-corner'
+  | 'east-hall'
+  | 'east-corner'
+  | 'restrooms'
+  | 'closet'
+  | 'backstage'
+  | 'door-left'
+  | 'door-right'
+  | 'office';
+
+interface RoomLightingStyle {
+  /** Base brightness/contrast/saturation adjustment applied to the sprite itself. */
+  filter: string;
+  /** Silhouette-masked multiply/shadow gradient so legs melt into floor shadow & upper edges pick up room tone. */
+  shadeOverlay: string;
+  /** Subtle colored rim/bounce overlay clipped strictly to the suit silhouette (soft-light / overlay). */
+  rimOverlay: string;
+  /** Width/skew factor for grounded floor contact shadow. */
+  shadowScaleX: number;
+  shadowOffsetX: string;
+}
+
+const ROOM_LIGHTING: Record<RoomTone, RoomLightingStyle> = {
+  stage: {
+    filter: 'brightness(0.68) contrast(1.22) saturate(0.76)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(16, 36, 40, 0.14) 0%, rgba(12, 18, 22, 0.34) 55%, rgba(2, 4, 6, 0.86) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 65% 45% at 50% 10%, rgba(145, 225, 220, 0.35) 0%, transparent 72%)',
+    shadowScaleX: 1.05,
+    shadowOffsetX: '0%',
+  },
+  dining: {
+    filter: 'brightness(0.56) contrast(1.28) saturate(0.62)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(12, 18, 24, 0.25) 0%, rgba(8, 12, 16, 0.5) 55%, rgba(2, 3, 5, 0.92) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 70% 42% at 50% 6%, rgba(175, 200, 225, 0.24) 0%, transparent 72%)',
+    shadowScaleX: 1.12,
+    shadowOffsetX: '0%',
+  },
+  cove: {
+    filter: 'brightness(0.54) contrast(1.32) saturate(0.72)',
+    shadeOverlay:
+      'linear-gradient(90deg, rgba(2, 2, 4, 0.88) 0%, rgba(10, 6, 12, 0.24) 26%, rgba(10, 6, 12, 0.24) 74%, rgba(2, 2, 4, 0.88) 100%), linear-gradient(180deg, rgba(6, 4, 8, 0.38) 0%, rgba(8, 4, 6, 0.26) 45%, rgba(0, 0, 0, 0.94) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 60% 38% at 50% 28%, rgba(215, 165, 205, 0.18) 0%, transparent 72%)',
+    shadowScaleX: 1.08,
+    shadowOffsetX: '0%',
+  },
+  'west-hall': {
+    filter: 'brightness(0.58) contrast(1.32) saturate(0.66)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(8, 14, 22, 0.22) 0%, rgba(6, 10, 16, 0.44) 60%, rgba(0, 0, 2, 0.9) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 58% 42% at 50% 8%, rgba(165, 208, 255, 0.38) 0%, transparent 70%)',
+    shadowScaleX: 1.15,
+    shadowOffsetX: '0%',
+  },
+  'west-corner': {
+    filter: 'brightness(0.66) contrast(1.28) saturate(0.68)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(8, 14, 20, 0.16) 0%, rgba(6, 10, 14, 0.36) 62%, rgba(0, 0, 2, 0.88) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 62% 38% at 56% 8%, rgba(190, 222, 255, 0.42) 0%, transparent 70%)',
+    shadowScaleX: 1.1,
+    shadowOffsetX: '-4%',
+  },
+  'east-hall': {
+    filter: 'brightness(0.62) contrast(1.26) saturate(0.84) sepia(0.18)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(28, 18, 8, 0.18) 0%, rgba(16, 10, 4, 0.42) 58%, rgba(2, 2, 2, 0.92) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 62% 40% at 48% 8%, rgba(255, 206, 128, 0.4) 0%, transparent 72%)',
+    shadowScaleX: 1.12,
+    shadowOffsetX: '2%',
+  },
+  'east-corner': {
+    filter: 'brightness(0.68) contrast(1.24) saturate(0.88) sepia(0.2)',
+    shadeOverlay:
+      'linear-gradient(100deg, rgba(8, 6, 4, 0.56) 0%, rgba(20, 12, 4, 0.14) 55%, rgba(255, 190, 95, 0.06) 100%), linear-gradient(180deg, rgba(16, 10, 4, 0.14) 0%, rgba(10, 6, 2, 0.36) 64%, rgba(0, 0, 0, 0.9) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 56% 42% at 78% 24%, rgba(255, 204, 118, 0.46) 0%, transparent 70%)',
+    shadowScaleX: 1.18,
+    shadowOffsetX: '-12%',
+  },
+  restrooms: {
+    filter: 'brightness(0.6) contrast(1.26) saturate(0.64) hue-rotate(-14deg)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(6, 28, 30, 0.2) 0%, rgba(4, 18, 20, 0.42) 60%, rgba(0, 4, 5, 0.9) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 60% 42% at 50% 6%, rgba(155, 240, 238, 0.36) 0%, transparent 70%)',
+    shadowScaleX: 1.1,
+    shadowOffsetX: '2%',
+  },
+  closet: {
+    filter: 'brightness(0.58) contrast(1.3) saturate(0.74) sepia(0.14)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(24, 22, 12, 0.14) 0%, rgba(10, 12, 8, 0.44) 60%, rgba(2, 2, 2, 0.92) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 58% 36% at 54% 6%, rgba(255, 232, 160, 0.42) 0%, transparent 70%)',
+    shadowScaleX: 1.08,
+    shadowOffsetX: '4%',
+  },
+  backstage: {
+    filter: 'brightness(0.56) contrast(1.28) saturate(0.68) sepia(0.1)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(20, 18, 12, 0.18) 0%, rgba(8, 10, 8, 0.48) 58%, rgba(2, 2, 2, 0.92) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 56% 42% at 44% 8%, rgba(255, 236, 180, 0.38) 0%, transparent 72%)',
+    shadowScaleX: 1.16,
+    shadowOffsetX: '8%',
+  },
+  'door-left': {
+    filter: 'brightness(0.72) contrast(1.34) saturate(0.72)',
+    shadeOverlay:
+      'linear-gradient(90deg, rgba(0, 0, 4, 0.8) 0%, rgba(6, 12, 24, 0.22) 32%, rgba(8, 14, 24, 0.14) 76%, rgba(2, 6, 14, 0.45) 100%), linear-gradient(180deg, rgba(4, 10, 20, 0.22) 0%, rgba(2, 4, 8, 0.18) 52%, rgba(0, 0, 0, 0.88) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 46% 68% at 88% 42%, rgba(178, 214, 255, 0.5) 0%, transparent 74%)',
+    shadowScaleX: 1.18,
+    shadowOffsetX: '8%',
+  },
+  'door-right': {
+    filter: 'brightness(0.74) contrast(1.34) saturate(0.88) sepia(0.14)',
+    shadeOverlay:
+      'linear-gradient(270deg, rgba(0, 0, 0, 0.8) 0%, rgba(24, 14, 4, 0.22) 32%, rgba(20, 12, 4, 0.14) 76%, rgba(10, 6, 2, 0.45) 100%), linear-gradient(180deg, rgba(16, 10, 2, 0.22) 0%, rgba(6, 4, 2, 0.18) 52%, rgba(0, 0, 0, 0.88) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 46% 68% at 12% 42%, rgba(255, 224, 165, 0.52) 0%, transparent 74%)',
+    shadowScaleX: 1.18,
+    shadowOffsetX: '-8%',
+  },
+  office: {
+    filter: 'brightness(0.72) contrast(1.32) saturate(0.85)',
+    shadeOverlay:
+      'linear-gradient(180deg, rgba(14, 16, 22, 0.18) 0%, rgba(8, 10, 14, 0.34) 58%, rgba(0, 0, 0, 0.92) 100%)',
+    rimOverlay:
+      'radial-gradient(ellipse 68% 44% at 50% 18%, rgba(150, 206, 255, 0.28) 0%, transparent 72%)',
+    shadowScaleX: 1.24,
+    shadowOffsetX: '0%',
+  },
+};
+
 interface SuitContour {
   /** Contoured polygon hugging ears, skull, snout, face, and rounded lower jaw — stays clear of shoulders. */
   headPolygon: string;
@@ -96,6 +243,8 @@ interface RoboticSuitProps {
   alt: string;
   species: 'bear' | 'bunny';
   variant?: SuitVariant;
+  /** Room-matched lighting, floor ambient occlusion, and rim highlight preset. */
+  roomTone?: RoomTone;
   className?: string;
   imgClassName?: string;
   style?: CSSProperties;
@@ -108,18 +257,17 @@ interface RoboticSuitProps {
 }
 
 /**
- * Renders a heavy, connected, mechanical animatronic suit:
- * - Invisible in-flow sizer guarantees ALL layers share the EXACT same 3:4 pixel coordinate frame
- *   so head and body can NEVER horizontally drift or disconnect at any screen size.
- * - Static body polygon preserves shoulders, arms, torso, bowtie, and legs 100% intact.
- * - Dark steel neck socket behind the jaw prevents empty gaps during tilts.
- * - Contoured head polygon pivots smoothly around its neck hinge with slow servo pauses.
+ * Renders a heavy, grounded, room-lit mechanical animatronic suit:
+ * - Invisible in-flow sizer guarantees ALL layers share the exact same 3:4 pixel frame.
+ * - Grounded two-tier contact shadow anchors the feet directly to the room's floor plane.
+ * - Silhouette-masked ambient shading & rim highlights integrate the suit organically into room lighting.
  */
 export function RoboticSuit({
   src,
   alt,
   species,
   variant,
+  roomTone,
   className = '',
   imgClassName = '',
   style,
@@ -130,6 +278,16 @@ export function RoboticSuit({
   const resolvedVariant: SuitVariant =
     variant ?? (species === 'bunny' ? 'bunny-indigo' : 'bear-rust');
   const contour = SUIT_CONTOURS[resolvedVariant];
+  const lighting = roomTone ? ROOM_LIGHTING[roomTone] : null;
+
+  const maskStyle: CSSProperties = {
+    maskImage: `url("${src}")`,
+    WebkitMaskImage: `url("${src}")`,
+    maskSize: '100% 100%',
+    WebkitMaskSize: '100% 100%',
+    maskRepeat: 'no-repeat',
+    WebkitMaskRepeat: 'no-repeat',
+  };
 
   if (sprinting) {
     return (
@@ -137,13 +295,27 @@ export function RoboticSuit({
         className={`pointer-events-none select-none flex items-end justify-center ${className}`}
         style={style}
       >
-        <img
-          src={src}
-          alt={alt}
-          draggable={false}
-          referrerPolicy="no-referrer"
-          className={`max-h-full max-w-full h-auto w-auto object-contain animate-robot-sprint ${imgClassName}`}
-        />
+        <div className="relative inline-flex max-h-full max-w-full items-end justify-center animate-robot-sprint">
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-[2%] left-1/2 h-[10%] w-[78%] -translate-x-1/2 rounded-full bg-black/85 blur-[6px]"
+          />
+          <img
+            src={src}
+            alt={alt}
+            draggable={false}
+            referrerPolicy="no-referrer"
+            style={lighting ? { filter: lighting.filter } : undefined}
+            className={`max-h-full max-w-full h-auto w-auto object-contain ${imgClassName}`}
+          />
+          {lighting && (
+            <div
+              aria-hidden="true"
+              style={{ ...maskStyle, background: lighting.shadeOverlay }}
+              className="pointer-events-none absolute inset-0"
+            />
+          )}
+        </div>
       </div>
     );
   }
@@ -151,6 +323,7 @@ export function RoboticSuit({
   const bodyStyle: CSSProperties = {
     clipPath: contour.bodyPolygon,
     WebkitClipPath: contour.bodyPolygon,
+    ...(lighting ? { filter: lighting.filter } : {}),
   };
 
   const headStyle: CSSProperties = {
@@ -158,6 +331,7 @@ export function RoboticSuit({
     WebkitClipPath: contour.headPolygon,
     transformOrigin: `50% ${contour.pivotY}%`,
     animationDelay: `${servoDelaySec}s`,
+    ...(lighting ? { filter: lighting.filter } : {}),
   };
 
   const neckStyle: CSSProperties = {
@@ -184,6 +358,21 @@ export function RoboticSuit({
           draggable={false}
           referrerPolicy="no-referrer"
           className="invisible block h-auto w-auto max-h-full max-w-full select-none"
+        />
+
+        {/* GROUNDED TWO-TIER FLOOR CONTACT SHADOW — eliminates floating cutout look */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-[2.5%] left-1/2 h-[11%] w-[78%] rounded-full bg-black/75 blur-[8px]"
+          style={{
+            transform: `translateX(calc(-50% + ${lighting?.shadowOffsetX ?? '0%'})) scaleX(${
+              lighting?.shadowScaleX ?? 1
+            })`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-[0.8%] left-1/2 h-[4.5%] w-[60%] -translate-x-1/2 rounded-full bg-black/92 blur-[2.5px]"
         />
 
         {/* DARK STEEL NECK SOCKET — hidden behind jaw, fills interior during slow head tilts */}
@@ -215,6 +404,22 @@ export function RoboticSuit({
             stillHead ? '' : 'animate-robot-head-servo'
           } ${imgClassName}`}
         />
+
+        {/* SILHOUETTE-MASKED ROOM AMBIENT OCCLUSION & FLOOR SHADOW GRADIENT */}
+        {lighting && (
+          <>
+            <div
+              aria-hidden="true"
+              style={{ ...maskStyle, background: lighting.shadeOverlay }}
+              className="pointer-events-none absolute inset-0"
+            />
+            <div
+              aria-hidden="true"
+              style={{ ...maskStyle, background: lighting.rimOverlay }}
+              className="pointer-events-none absolute inset-0 mix-blend-screen opacity-85"
+            />
+          </>
+        )}
       </div>
     </div>
   );

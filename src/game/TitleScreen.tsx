@@ -2,13 +2,13 @@ import { Lock, Play, RotateCcw, Star, Volume2, VolumeX, Zap } from 'lucide-react
 import { useEffect, useState } from 'react';
 import { NIGHT_CONFIGS } from './constants';
 import { StaticOverlay } from './StaticOverlay';
-import type { AnimatronicId, CutoutSet, NightConfig } from './types';
+import type { CutoutSet, NightConfig } from './types';
 
 interface TitleScreenProps {
   selectedNight: NightConfig;
   onSelectNight: (config: NightConfig) => void;
   onStartGame: () => void;
-  onPreviewJumpscare: (who: AnimatronicId) => void;
+  onPreviewJumpscare: () => void;
   onOpenStudio?: () => void;
   onResetProgress: () => void;
   muted: boolean;
@@ -31,14 +31,23 @@ export function TitleScreen({
   const [heroIdx, setHeroIdx] = useState(0);
   const unlockedMaxNight = Math.min(5, bestNightCleared + 1);
 
+  const heroFrames = [
+    cutouts.jumpscareRustGrab,
+    cutouts.jumpscareBunnyDroolGrab,
+    cutouts.jumpscareChickenGrab,
+    cutouts.jumpscareFoxGrab,
+    cutouts.jumpscareGoldenGrab,
+    cutouts.jumpscareBlackoutGrab,
+  ];
+
   useEffect(() => {
     const t = window.setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % 2);
+      setHeroIdx((prev) => (prev + 1) % heroFrames.length);
     }, 5200);
     return () => window.clearInterval(t);
-  }, []);
+  }, [heroFrames.length]);
 
-  const heroSrc = heroIdx === 0 ? cutouts.jumpscareBear : cutouts.jumpscareBunny;
+  const heroSrc = heroFrames[heroIdx % heroFrames.length];
 
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#040406] text-white select-none">
@@ -72,7 +81,7 @@ export function TitleScreen({
       <div className="absolute right-6 top-6 z-30 flex items-center gap-2.5">
         <button
           type="button"
-          onClick={() => onPreviewJumpscare(heroIdx === 0 ? 'dustin' : 'stalker')}
+          onClick={() => onPreviewJumpscare()}
           className="inline-flex h-10 items-center gap-2 rounded-md border border-[#dc2626]/55 bg-[#2a0a0a]/75 px-3.5 text-xs font-medium text-[#fca5a5] hover:border-[#ef4444] hover:bg-[#420d0d]/90 transition-colors cursor-pointer"
         >
           <Zap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -97,9 +106,7 @@ export function TitleScreen({
           <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2.8rem,6.4vw,5.25rem)] font-bold uppercase leading-[0.94] tracking-tight text-white [text-wrap:balance]">
             Five Nights
             <br />
-            of
-            <br />
-            Dustin
+            <span className="whitespace-nowrap">of Dustin</span>
           </h1>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-[#b8bfcc]">
             Complete each night to unlock the next shift. Watch the robotic bear, bunny, chicken, and fox across CCTV cameras, hold Pirate Cove, conserve power, and survive until 6:00 AM.

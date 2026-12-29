@@ -92,5 +92,11 @@ export interface CutoutSet {
   jumpscareBunny: string;
   jumpscareBearGrab: string;
   jumpscareBunnyGrab: string;
+  jumpscareRustGrab: string;
+  jumpscareBunnyDroolGrab: string;
+  jumpscareChickenGrab: string;
+  jumpscareFoxGrab: string;
+  jumpscareGoldenGrab: string;
+  jumpscareBlackoutGrab: string;
   portrait: string;
 }

@@ -1,18 +1,25 @@
 import type { CamId, CameraDef, NightConfig } from './types';
 
 export const OFFICE_IMG = '/src/assets/images/office_panorama_1798571973244.jpg';
+export const BLAST_DOOR_IMG = '/src/assets/images/blast_door_steel_tex_1798573953779.jpg';
 
 export const RAW_SPRITES = {
   bearRust: '/src/assets/images/bear_rust_connected_1798573260363.jpg',
   bearGolden: '/src/assets/images/bear_golden_connected_1798573261414.jpg',
   bunnyIndigo: '/src/assets/images/bunny_indigo_connected_1798573262582.jpg',
-  bunnyMoss: '/src/assets/images/bunny_moss_connected_1798573263321.jpg',
+  bunnyMoss: '/src/assets/images/bunny_moss_empty_sitting_1798574423086.jpg',
   chickenYellow: '/src/assets/images/chicken_yellow_connected_1798573521778.jpg',
   foxCrimson: '/src/assets/images/fox_crimson_connected_1798573520761.jpg',
   jumpscareBear: '/src/assets/images/jumpscare_bear_scary_1798572327228.jpg',
   jumpscareBunny: '/src/assets/images/jumpscare_bunny_scary_1798572326043.jpg',
   jumpscareBearGrab: '/src/assets/images/jumpscare_bear_grab_1798572682542.jpg',
   jumpscareBunnyGrab: '/src/assets/images/jumpscare_bunny_grab_1798572683956.jpg',
+  jumpscareRustGrab: '/src/assets/images/js_bear_rust_drool_1798574613004.jpg',
+  jumpscareBunnyDroolGrab: '/src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
+  jumpscareChickenGrab: '/src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
+  jumpscareFoxGrab: '/src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
+  jumpscareGoldenGrab: '/src/assets/images/js_bear_golden_drool_1798574618559.jpg',
+  jumpscareBlackoutGrab: '/src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
   portrait: '/src/assets/images/cel_shaded_bear_portrait_1798571689921.jpg',
 };
 
@@ -23,6 +30,7 @@ export const CAM_IMAGES = {
   westHall: '/src/assets/images/cam_west_hall_1798571974324.jpg',
   westCorner: '/src/assets/images/cam_west_corner_unique_1798573517482.jpg',
   eastHall: '/src/assets/images/cam_east_hall_unique_1798573515330.jpg',
+  eastCorner: '/src/assets/images/cam_east_corner_unique_1798573952567.jpg',
   backstage: '/src/assets/images/cam_backstage_1798571977636.jpg',
   restrooms: '/src/assets/images/cam_restrooms_unique_1798573515105.jpg',
   supplyCloset: '/src/assets/images/cam_supply_closet_unique_1798573515601.jpg',
@@ -169,9 +177,9 @@ export const CAMERAS: CameraDef[] = [
     id: '4B',
     shortLabel: 'CAM 4B',
     name: 'E. Hall Corner',
-    src: CAM_IMAGES.eastHall,
-    transformClass: 'scale-[1.52] translate-y-8 -translate-x-4',
-    filterClass: 'contrast-[1.24] brightness-[0.68] saturate-[1.15]',
+    src: CAM_IMAGES.eastCorner,
+    transformClass: 'scale-[1.06]',
+    filterClass: 'contrast-[1.12] brightness-[0.86]',
     mapX: 54,
     mapY: 77,
     mapW: 13,

@@ -55,6 +55,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     jumpscareBunny: RAW_SPRITES.jumpscareBunny,
     jumpscareBearGrab: RAW_SPRITES.jumpscareBearGrab,
     jumpscareBunnyGrab: RAW_SPRITES.jumpscareBunnyGrab,
+    jumpscareRustGrab: RAW_SPRITES.jumpscareRustGrab,
+    jumpscareBunnyDroolGrab: RAW_SPRITES.jumpscareBunnyDroolGrab,
+    jumpscareChickenGrab: RAW_SPRITES.jumpscareChickenGrab,
+    jumpscareFoxGrab: RAW_SPRITES.jumpscareFoxGrab,
+    jumpscareGoldenGrab: RAW_SPRITES.jumpscareGoldenGrab,
+    jumpscareBlackoutGrab: RAW_SPRITES.jumpscareBlackoutGrab,
     portrait: RAW_SPRITES.portrait,
   });
 
@@ -137,6 +143,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
   });
 
   const outageMusicTimerRef = useRef<number | null>(null);
+  const previewScareIdxRef = useRef(0);
 
   // Pre-process clean transparent cutouts for the 4 scary bear/bunny full-body suits once on mount
   useEffect(() => {
@@ -205,6 +212,12 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
             jumpscareBunny: RAW_SPRITES.jumpscareBunny,
             jumpscareBearGrab: RAW_SPRITES.jumpscareBearGrab,
             jumpscareBunnyGrab: RAW_SPRITES.jumpscareBunnyGrab,
+            jumpscareRustGrab: RAW_SPRITES.jumpscareRustGrab,
+            jumpscareBunnyDroolGrab: RAW_SPRITES.jumpscareBunnyDroolGrab,
+            jumpscareChickenGrab: RAW_SPRITES.jumpscareChickenGrab,
+            jumpscareFoxGrab: RAW_SPRITES.jumpscareFoxGrab,
+            jumpscareGoldenGrab: RAW_SPRITES.jumpscareGoldenGrab,
+            jumpscareBlackoutGrab: RAW_SPRITES.jumpscareBlackoutGrab,
             portrait: portrait.dataUrl,
           });
         }
@@ -837,7 +850,19 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
           }
         }}
         onStartGame={() => startShift(selectedNight)}
-        onPreviewJumpscare={(who) => triggerJumpscare(who, true)}
+        onPreviewJumpscare={() => {
+          const order: Array<AnimatronicId | 'outage'> = [
+            'dustin',
+            'stalker',
+            'chicken',
+            'watcher',
+            'golden',
+            'outage',
+          ];
+          const who = order[previewScareIdxRef.current % order.length];
+          previewScareIdxRef.current = (previewScareIdxRef.current + 1) % order.length;
+          triggerJumpscare(who, true);
+        }}
         onOpenStudio={() => {
           soundEngine.setOfficeAmbient(false);
           soundEngine.setLightBuzz(false);

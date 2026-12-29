@@ -75,13 +75,13 @@ export const GAME_ASSETS: GameAsset[] = [
   {
     id: 'bunny-moss',
     label: 'Moss Bunny',
-    role: 'Spare suit · Backstage',
+    role: 'Empty spare suit · Backstage',
     description:
-      'Tattered olive-moss bunny suit with broken wired ear, exposed gears, mechanical left arm, and eerie unsmiling face in deep shadow.',
-    src: '/src/assets/images/bunny_moss_connected_1798573263321.jpg',
-    aspect: '3:4',
-    filename: 'bunnysuit-moss-spare',
-    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+      'Deactivated olive-moss bunny shell sitting slumped flat on the ground with broken wired ear, mechanical left arm, and completely empty hollow eyes and jaw.',
+    src: '/src/assets/images/bunny_moss_empty_sitting_1798574423086.jpg',
+    aspect: '1:1',
+    filename: 'bunnysuit-moss-empty-sitting',
+    recommendedSizes: '512 × 512 px · 1024 × 1024 px',
   },
   {
     id: 'chicken-yellow',
