@@ -5,7 +5,14 @@ import { Header } from './Header';
 import { InspectorPanel, type ExportSizeOption } from './InspectorPanel';
 import { ReferencesSection } from './ReferencesSection';
 import { StagePreview, type MotionMode } from './StagePreview';
-import { BACKDROP_OPTIONS, GAME_ASSETS, type BackdropOption, type GameAsset } from '../data/assets';
+import {
+  ASSET_CATEGORIES,
+  BACKDROP_OPTIONS,
+  GAME_ASSETS,
+  type AssetCategory,
+  type BackdropOption,
+  type GameAsset,
+} from '../data/assets';
 import {
   processGameAsset,
   triggerDownload,
@@ -20,6 +27,7 @@ interface AssetStudioProps {
 
 export function AssetStudio({ onBackToGame }: AssetStudioProps) {
   const [selectedAsset, setSelectedAsset] = useState<GameAsset>(GAME_ASSETS[0]);
+  const [activeCategory, setActiveCategory] = useState<'all' | AssetCategory>('all');
   const [backdrop, setBackdrop] = useState<BackdropOption>(BACKDROP_OPTIONS[0]);
   const [motionMode, setMotionMode] = useState<MotionMode>('static');
   const [flipped, setFlipped] = useState(false);
@@ -36,6 +44,11 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
   const [isExporting, setIsExporting] = useState(false);
   const [portraitCutout, setPortraitCutout] = useState<string | null>(null);
   const [poseCutout, setPoseCutout] = useState<string | null>(null);
+
+  const filteredAssets =
+    activeCategory === 'all'
+      ? GAME_ASSETS
+      : GAME_ASSETS.filter((asset) => asset.category === activeCategory);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,14 +116,19 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
   const handleSelectAsset = (asset: GameAsset) => {
     setSelectedAsset(asset);
     setTrimWhiteHalo(false);
-    setRemoveBackground(!asset.id.startsWith('jumpscare-'));
+    const keepBackdrop = Boolean(asset.preserveBackdrop || asset.id.startsWith('jumpscare-'));
+    setRemoveBackground(!keepBackdrop);
+    setCropToContent(!keepBackdrop);
   };
 
   const handleResetDefaults = () => {
-    setRemoveBackground(true);
+    const keepBackdrop = Boolean(
+      selectedAsset.preserveBackdrop || selectedAsset.id.startsWith('jumpscare-')
+    );
+    setRemoveBackground(!keepBackdrop);
     setTolerance(DEFAULT_TOLERANCE);
     setTrimWhiteHalo(false);
-    setCropToContent(true);
+    setCropToContent(!keepBackdrop);
     setExportSize('original');
     setFlipped(false);
     setMotionMode('static');
@@ -141,7 +159,8 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
   };
 
   const handleDownloadOriginal = () => {
-    triggerDownload(selectedAsset.src, `${selectedAsset.filename}-original.jpg`);
+    const ext = selectedAsset.src.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    triggerDownload(selectedAsset.src, `${selectedAsset.filename}-original.${ext}`);
   };
 
   return (
@@ -161,10 +180,10 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
                 <span>Back to game</span>
               </button>
               <h1 className="font-[var(--font-display)] text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold uppercase leading-tight tracking-tight text-[#181a1f]">
-                Cel-shaded bearsuit assets
+                All suits &amp; game assets
               </h1>
               <p className="text-[15px] leading-relaxed text-[#525866]">
-                Inspect, trim backgrounds, and export PNG/JPG sprites used inside the game.
+                Browse all {GAME_ASSETS.length} sprites, PNG cutouts, jumpscares, office scenes, and CCTV camera feeds used in Five Nights of Dustin.
               </p>
             </div>
           </div>
@@ -207,9 +226,47 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
 
         <section id="variants" className="scroll-mt-20 border-t border-[#e2e5ea] bg-white py-16">
           <div className="mx-auto max-w-[1280px] px-6 lg:px-8">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-[var(--font-display)] text-2xl font-bold tracking-tight text-[#181a1f]">
+                  Full Asset Gallery
+                </h2>
+                <p className="mt-1 text-sm text-[#525866]">
+                  Showing {filteredAssets.length} of {GAME_ASSETS.length} game assets. Click any item to inspect or download.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter asset category">
+                {ASSET_CATEGORIES.map((cat) => {
+                  const count =
+                    cat.id === 'all'
+                      ? GAME_ASSETS.length
+                      : GAME_ASSETS.filter((a) => a.category === cat.id).length;
+                  const active = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setActiveCategory(cat.id)}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#181a1f] text-white'
+                          : 'border border-[#e2e5ea] bg-[#f8f9fb] text-[#3c414d] hover:border-[#b8bec9] hover:text-[#181a1f]'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-white/75' : 'text-[#687080]'}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
-              {GAME_ASSETS.map((item) => {
+              {filteredAssets.map((item) => {
                 const active = item.id === selectedAsset.id;
+                const isCutout = item.category === 'cutouts';
                 return (
                   <button
                     key={item.id}
@@ -224,7 +281,11 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
                         : 'border-[#e2e5ea] bg-white hover:border-[#b8bec9]'
                     }`}
                   >
-                    <div className="flex h-72 w-full items-center justify-center bg-[#e8eaed] p-4 overflow-hidden">
+                    <div
+                      className={`flex h-72 w-full items-center justify-center p-4 overflow-hidden ${
+                        isCutout ? 'checker-bg' : 'bg-[#e8eaed]'
+                      }`}
+                    >
                       <img
                         src={item.src}
                         alt={item.label}

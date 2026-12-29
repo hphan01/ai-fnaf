@@ -1,18 +1,8 @@
+export type AssetCategory = 'suits' | 'cutouts' | 'jumpscares' | 'cameras' | 'concepts';
+
 export interface GameAsset {
-  id:
-    | 'bear-rust'
-    | 'bear-golden'
-    | 'bunny-indigo'
-    | 'bunny-moss'
-    | 'chicken-yellow'
-    | 'fox-crimson'
-    | 'jumpscare-bear-grab'
-    | 'jumpscare-bunny-grab'
-    | 'jumpscare-bear'
-    | 'jumpscare-bunny'
-    | 'full'
-    | 'pose'
-    | 'portrait';
+  id: string;
+  category: AssetCategory;
   label: string;
   role: string;
   description: string;
@@ -20,6 +10,8 @@ export interface GameAsset {
   aspect: '3:4' | '1:1' | '16:9';
   filename: string;
   hasStickerBorder?: boolean;
+  /** Full-bleed rooms, jumpscares, and pre-baked transparent PNGs should skip auto flood-fill */
+  preserveBackdrop?: boolean;
   recommendedSizes: string;
 }
 
@@ -38,9 +30,22 @@ export interface BackdropOption {
   textClass: string;
 }
 
+export const ASSET_CATEGORIES: Array<{ id: 'all' | AssetCategory; label: string }> = [
+  { id: 'all', label: 'All Assets' },
+  { id: 'suits', label: 'Suits' },
+  { id: 'cutouts', label: 'PNG Cutouts' },
+  { id: 'jumpscares', label: 'Jumpscares' },
+  { id: 'cameras', label: 'Office & Cams' },
+  { id: 'concepts', label: 'Concepts' },
+];
+
 export const GAME_ASSETS: GameAsset[] = [
+  // =========================================================================
+  // 1. ANIMATRONIC SUITS & VARIANTS
+  // =========================================================================
   {
     id: 'bear-rust',
+    category: 'suits',
     label: 'Rusted Bear',
     role: 'Scary bear suit · Right flank',
     description:
@@ -52,6 +57,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'bear-golden',
+    category: 'suits',
     label: 'Golden Bear',
     role: 'Hallucination suit · Office',
     description:
@@ -63,6 +69,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'bunny-indigo',
+    category: 'suits',
     label: 'Indigo Bunny',
     role: 'Scary bunny suit · Left flank',
     description:
@@ -74,7 +81,8 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'bunny-moss',
-    label: 'Moss Bunny',
+    category: 'suits',
+    label: 'Moss Bunny (Sitting)',
     role: 'Empty spare suit · Backstage',
     description:
       'Deactivated olive-moss bunny shell sitting slumped flat on the ground with broken wired ear, mechanical left arm, and completely empty hollow eyes and jaw.',
@@ -85,6 +93,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'chicken-yellow',
+    category: 'suits',
     label: 'Yellow Chicken',
     role: 'Scary chicken suit · Right flank',
     description:
@@ -96,6 +105,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'fox-crimson',
+    category: 'suits',
     label: 'Crimson Fox',
     role: 'Pirate fox suit · Pirate Cove',
     description:
@@ -106,51 +116,461 @@ export const GAME_ASSETS: GameAsset[] = [
     recommendedSizes: '512 × 683 px · 1024 × 1365 px',
   },
   {
+    id: 'bunny-moss-standing',
+    category: 'suits',
+    label: 'Moss Bunny (Standing)',
+    role: 'Alternate standing shell · Archive',
+    description:
+      'Standing weathered olive-moss bunny animatronic variant with torn fabric chest plates and red optic glare.',
+    src: './src/assets/images/bunny_moss_connected_1798573263321.jpg',
+    aspect: '3:4',
+    filename: 'bunnysuit-moss-standing',
+    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+  },
+  {
+    id: 'bear-scary-rust',
+    category: 'suits',
+    label: 'Scary Rusted Bear',
+    role: 'Alt horror pose · Archive',
+    description:
+      'High-contrast horror variant of Rusted Bear with intensified shadowed eye sockets and wide jaw reveal.',
+    src: './src/assets/images/bear_scary_rust_1798572320689.jpg',
+    aspect: '3:4',
+    filename: 'bearsuit-scary-rust',
+    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+  },
+  {
+    id: 'bear-scary-golden',
+    category: 'suits',
+    label: 'Scary Golden Bear',
+    role: 'Alt horror pose · Archive',
+    description:
+      'Deep-shadowed alternate pose of the Golden Bear apparition with eerie void eyes and slumped jaw.',
+    src: './src/assets/images/bear_scary_golden_1798572321831.jpg',
+    aspect: '3:4',
+    filename: 'bearsuit-scary-golden',
+    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+  },
+  {
+    id: 'bunny-scary-indigo',
+    category: 'suits',
+    label: 'Scary Indigo Bunny',
+    role: 'Alt horror pose · Archive',
+    description:
+      'High-tension Indigo Bunny horror pose highlighting cracked faceplate plating and red bowtie.',
+    src: './src/assets/images/bunny_scary_indigo_1798572322249.jpg',
+    aspect: '3:4',
+    filename: 'bunnysuit-scary-indigo',
+    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+  },
+  {
+    id: 'bunny-scary-moss',
+    category: 'suits',
+    label: 'Scary Moss Bunny',
+    role: 'Alt horror pose · Archive',
+    description:
+      'Darkened Moss Bunny horror pose used as alternate spare-suit study before the slumped backstage sprite.',
+    src: './src/assets/images/bunny_scary_moss_1798572325623.jpg',
+    aspect: '3:4',
+    filename: 'bunnysuit-scary-moss',
+    recommendedSizes: '512 × 683 px · 1024 × 1365 px',
+  },
+
+  // =========================================================================
+  // 2. PRE-BAKED TRANSPARENT PNG CUTOUTS (USED IN-GAME)
+  // =========================================================================
+  {
+    id: 'cutout-bear-rust',
+    category: 'cutouts',
+    label: 'Rusted Bear Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of Rusted Bear composited live inside camera feeds and doorways.',
+    src: './src/assets/cutouts/bear_rust.png',
+    aspect: '3:4',
+    filename: 'cutout-bear-rust',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-bear-golden',
+    category: 'cutouts',
+    label: 'Golden Bear Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of Golden Bear rendered inside the security office and CAM 2B.',
+    src: './src/assets/cutouts/bear_golden.png',
+    aspect: '3:4',
+    filename: 'cutout-bear-golden',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-bunny-indigo',
+    category: 'cutouts',
+    label: 'Indigo Bunny Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of Indigo Bunny composited across West Hall cameras and left doorway.',
+    src: './src/assets/cutouts/bunny_indigo.png',
+    aspect: '3:4',
+    filename: 'cutout-bunny-indigo',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-bunny-moss',
+    category: 'cutouts',
+    label: 'Moss Bunny Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of the empty slumped Moss Bunny placed backstage on CAM 5.',
+    src: './src/assets/cutouts/bunny_moss.png',
+    aspect: '1:1',
+    filename: 'cutout-bunny-moss',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-chicken-yellow',
+    category: 'cutouts',
+    label: 'Yellow Chicken Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of Yellow Chicken composited across East Hall cameras and right doorway.',
+    src: './src/assets/cutouts/chicken_yellow.png',
+    aspect: '3:4',
+    filename: 'cutout-chicken-yellow',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-fox-crimson',
+    category: 'cutouts',
+    label: 'Crimson Fox Cutout',
+    role: 'In-game transparent sprite',
+    description:
+      'Pre-baked transparent PNG cutout of Crimson Fox peeking out from Pirate Cove on CAM 1C.',
+    src: './src/assets/cutouts/fox_crimson.png',
+    aspect: '3:4',
+    filename: 'cutout-fox-crimson',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+  {
+    id: 'cutout-portrait',
+    category: 'cutouts',
+    label: 'Portrait Cutout',
+    role: 'In-game poster/HUD PNG',
+    description:
+      'Pre-baked transparent PNG bust cutout of the charcoal bear portrait icon.',
+    src: './src/assets/cutouts/portrait.png',
+    aspect: '1:1',
+    filename: 'cutout-portrait',
+    preserveBackdrop: true,
+    recommendedSizes: 'Transparent PNG',
+  },
+
+  // =========================================================================
+  // 3. JUMPSCARES (ACTIVE DROOLING & FANGED GRABS + CLASSIC FRAMES)
+  // =========================================================================
+  {
+    id: 'jumpscare-rust-drool',
+    category: 'jumpscares',
+    label: 'Rusted Bear Jumpscare',
+    role: 'Active jumpscare · Right Door',
+    description:
+      'Drooling, jagged-fanged widescreen jumpscare frame triggered when Rusted Bear breaches the right doorway.',
+    src: './src/assets/images/js_bear_rust_drool_1798574613004.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-rusted-bear',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
+    id: 'jumpscare-bunny-drool',
+    category: 'jumpscares',
+    label: 'Indigo Bunny Jumpscare',
+    role: 'Active jumpscare · Left Door',
+    description:
+      'Drooling, fanged Indigo Bunny widescreen jumpscare triggered when the left doorway is left unguarded.',
+    src: './src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-indigo-bunny',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
+    id: 'jumpscare-chicken-drool',
+    category: 'jumpscares',
+    label: 'Yellow Chicken Jumpscare',
+    role: 'Active jumpscare · Right Door',
+    description:
+      'Fanged, snapping Yellow Chicken widescreen jumpscare frame when Yellow Chicken breaches the right flank.',
+    src: './src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-yellow-chicken',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
+    id: 'jumpscare-fox-drool',
+    category: 'jumpscares',
+    label: 'Crimson Fox Jumpscare',
+    role: 'Active jumpscare · Pirate Cove',
+    description:
+      'Lunging, fanged Crimson Fox widescreen jumpscare frame after sprinting down the West Hall.',
+    src: './src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-crimson-fox',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
+    id: 'jumpscare-golden-drool',
+    category: 'jumpscares',
+    label: 'Golden Bear Jumpscare',
+    role: 'Active jumpscare · Hallucination',
+    description:
+      'Eerie fanged Golden Bear widescreen jumpscare triggered if you stare without raising the monitor.',
+    src: './src/assets/images/js_bear_golden_drool_1798574618559.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-golden-bear',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
+    id: 'jumpscare-blackout-drool',
+    category: 'jumpscares',
+    label: 'Blackout Bear Jumpscare',
+    role: 'Active jumpscare · Power Outage',
+    description:
+      'Pitch-black glowing-eyed Blackout Bear widescreen jumpscare triggered after battery power hits 0%.',
+    src: './src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
+    aspect: '16:9',
+    filename: 'jumpscare-blackout-bear',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
+  },
+  {
     id: 'jumpscare-bear-grab',
-    label: 'Bear Grab',
-    role: 'Growling grab jumpscare',
+    category: 'jumpscares',
+    label: 'Bear Grab (Classic)',
+    role: 'Classic grab jumpscare · Archive',
     description:
       'Widescreen first-person bear grab scene with huge reaching mechanical hands, growling bared teeth, and glowing red demon eyes.',
     src: './src/assets/images/jumpscare_bear_grab_1798572682542.jpg',
     aspect: '16:9',
     filename: 'jumpscare-bear-grab',
+    preserveBackdrop: true,
     recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
   },
   {
     id: 'jumpscare-bunny-grab',
-    label: 'Bunny Grab',
-    role: 'Growling grab jumpscare',
+    category: 'jumpscares',
+    label: 'Bunny Grab (Classic)',
+    role: 'Classic grab jumpscare · Archive',
     description:
       'Widescreen first-person indigo bunny grab scene with closing clawed hands, growling bared teeth, and glowing red demon eyes.',
     src: './src/assets/images/jumpscare_bunny_grab_1798572683956.jpg',
     aspect: '16:9',
     filename: 'jumpscare-bunny-grab',
+    preserveBackdrop: true,
     recommendedSizes: '1280 × 720 px · 1920 × 1080 px',
   },
   {
     id: 'jumpscare-bear',
-    label: 'Bear Scare',
-    role: 'Jumpscare lunge frame',
+    category: 'jumpscares',
+    label: 'Bear Scare (Square)',
+    role: 'Jumpscare lunge frame · Archive',
     description:
       'Close-up lunging bear jumpscare against pitch black with crimson radial speedlines and intense wide-eyed stare inside the stretched jaws.',
     src: './src/assets/images/jumpscare_bear_scary_1798572327228.jpg',
     aspect: '1:1',
     filename: 'jumpscare-bear-scary',
+    preserveBackdrop: true,
     recommendedSizes: '512 × 512 px · 1024 × 1024 px',
   },
   {
     id: 'jumpscare-bunny',
-    label: 'Bunny Scare',
-    role: 'Jumpscare lunge frame',
+    category: 'jumpscares',
+    label: 'Bunny Scare (Square)',
+    role: 'Jumpscare lunge frame · Archive',
     description:
       'Close-up lunging indigo bunny jumpscare with tall bent ears, crimson-violet motion streaks, and chilling unblinking stare inside the mouth.',
     src: './src/assets/images/jumpscare_bunny_scary_1798572326043.jpg',
     aspect: '1:1',
     filename: 'jumpscare-bunny-scary',
+    preserveBackdrop: true,
     recommendedSizes: '512 × 512 px · 1024 × 1024 px',
   },
+
+  // =========================================================================
+  // 4. SECURITY OFFICE & CCTV CAMERA ROOMS
+  // =========================================================================
+  {
+    id: 'office-panorama',
+    category: 'cameras',
+    label: 'Security Office',
+    role: 'Main gameplay panorama',
+    description:
+      'Wide panning security guard office with CRT monitors, desk fan, Celebrate poster, and twin West/East blast doorways.',
+    src: './src/assets/images/office_panorama_1798571973244.jpg',
+    aspect: '16:9',
+    filename: 'office-panorama',
+    preserveBackdrop: true,
+    recommendedSizes: '1600 × 900 px',
+  },
+  {
+    id: 'blast-door',
+    category: 'cameras',
+    label: 'Steel Blast Door',
+    role: 'Left & Right door shutter',
+    description:
+      'Heavy riveted steel security shutter slammed down to seal off the West and East office corridors.',
+    src: './src/assets/images/blast_door_steel_tex_1798573953779.jpg',
+    aspect: '3:4',
+    filename: 'blast-door-steel',
+    preserveBackdrop: true,
+    recommendedSizes: '512 × 683 px',
+  },
+  {
+    id: 'cam-stage',
+    category: 'cameras',
+    label: 'CAM 1A · Show Stage',
+    role: 'Starting stage feed',
+    description:
+      'Main pizzeria Show Stage with starry purple curtains where Rusted Bear, Indigo Bunny, and Yellow Chicken begin the night.',
+    src: './src/assets/images/cam_show_stage_1798571975171.jpg',
+    aspect: '16:9',
+    filename: 'cam-1a-show-stage',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-dining',
+    category: 'cameras',
+    label: 'CAM 1B · Dining Area',
+    role: 'Main dining hall feed',
+    description:
+      'Darkened party tables and checkerboard floor where wandering suits linger mid-route.',
+    src: './src/assets/images/cam_dining_hall_1798571975459.jpg',
+    aspect: '16:9',
+    filename: 'cam-1b-dining-area',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-cove',
+    category: 'cameras',
+    label: 'CAM 1C · Pirate Cove',
+    role: 'Crimson Fox stage feed',
+    description:
+      'Purple star-patterned curtains and "SORRY! OUT OF ORDER" sign housing Crimson Fox.',
+    src: './src/assets/images/cam_pirate_cove_1798571976565.jpg',
+    aspect: '16:9',
+    filename: 'cam-1c-pirate-cove',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-backstage',
+    category: 'cameras',
+    label: 'CAM 5 · Backstage',
+    role: 'Spare parts & Kitchen fallback',
+    description:
+      'Cramped maintenance shelf packed with spare endoskeleton heads and parts where Moss Bunny sits.',
+    src: './src/assets/images/cam_backstage_1798571977636.jpg',
+    aspect: '16:9',
+    filename: 'cam-5-backstage',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-restrooms',
+    category: 'cameras',
+    label: 'CAM 7 · Restrooms',
+    role: 'East wing corridor feed',
+    description:
+      'Dimly lit checkered restroom hallway patrolled by Rusted Bear and Yellow Chicken.',
+    src: './src/assets/images/cam_restrooms_unique_1798573515105.jpg',
+    aspect: '16:9',
+    filename: 'cam-7-restrooms',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-supply-closet',
+    category: 'cameras',
+    label: 'CAM 3 · Supply Closet',
+    role: 'West wing alcove feed',
+    description:
+      'Tight janitor closet off the West Hall checked when Indigo Bunny slips out of view.',
+    src: './src/assets/images/cam_supply_closet_unique_1798573515601.jpg',
+    aspect: '16:9',
+    filename: 'cam-3-supply-closet',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-west-hall',
+    category: 'cameras',
+    label: 'CAM 2A · West Hall',
+    role: 'Left sprint corridor feed',
+    description:
+      'Long left corridor leading to the office where Crimson Fox sprints if Pirate Cove goes unmonitored.',
+    src: './src/assets/images/cam_west_hall_1798571974324.jpg',
+    aspect: '16:9',
+    filename: 'cam-2a-west-hall',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-west-corner',
+    category: 'cameras',
+    label: 'CAM 2B · W. Hall Corner',
+    role: 'Poster hallucination & left door approach',
+    description:
+      'West Hall corner outside the left blast door; also hosts Golden Bear poster hallucinations.',
+    src: './src/assets/images/cam_west_corner_unique_1798573517482.jpg',
+    aspect: '16:9',
+    filename: 'cam-2b-west-corner',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-east-hall',
+    category: 'cameras',
+    label: 'CAM 4A · East Hall',
+    role: 'Right corridor feed',
+    description:
+      'Right-side approach hallway stalked by Rusted Bear and Yellow Chicken before reaching the office.',
+    src: './src/assets/images/cam_east_hall_unique_1798573515330.jpg',
+    aspect: '16:9',
+    filename: 'cam-4a-east-hall',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+  {
+    id: 'cam-east-corner',
+    category: 'cameras',
+    label: 'CAM 4B · E. Hall Corner',
+    role: 'Right door approach feed',
+    description:
+      'Final camera angle outside the right doorway where Rusted Bear and Yellow Chicken loom before attacking.',
+    src: './src/assets/images/cam_east_corner_unique_1798573952567.jpg',
+    aspect: '16:9',
+    filename: 'cam-4b-east-corner',
+    preserveBackdrop: true,
+    recommendedSizes: '1280 × 720 px',
+  },
+
+  // =========================================================================
+  // 5. ORIGINAL CONCEPT SPRITES
+  // =========================================================================
   {
     id: 'full',
+    category: 'concepts',
     label: 'Charcoal Bear',
     role: 'Original standing bear',
     description:
@@ -163,6 +583,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'pose',
+    category: 'concepts',
     label: 'Action Bear',
     role: 'Three-quarter stance',
     description:
@@ -174,6 +595,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
   {
     id: 'portrait',
+    category: 'concepts',
     label: 'Portrait Icon',
     role: 'Original bust avatar',
     description:

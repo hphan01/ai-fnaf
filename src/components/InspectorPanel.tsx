@@ -225,7 +225,9 @@ export function InspectorPanel({
             onClick={onDownloadOriginal}
             className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-[#e2e5ea] bg-white px-4 text-xs font-medium text-[#3c414d] hover:border-[#b8bec9] hover:text-[#181a1f] transition-colors cursor-pointer"
           >
-            Download Original JPG
+            {selectedAsset.src.toLowerCase().endsWith('.png')
+              ? 'Download Original PNG'
+              : 'Download Original JPG'}
           </button>
         </div>
       </div>
