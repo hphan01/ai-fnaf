@@ -1,4 +1,4 @@
-import { Lock, Play, RotateCcw, Star, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Layers, Lock, Play, RotateCcw, Star, Volume2, VolumeX, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NIGHT_CONFIGS } from './constants';
 import { StaticOverlay } from './StaticOverlay';
@@ -17,11 +17,20 @@ interface TitleScreenProps {
   bestNightCleared: number;
 }
 
+function hasAdminQueryFlag(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('admin') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export function TitleScreen({
   selectedNight,
   onSelectNight,
   onStartGame,
   onPreviewJumpscare,
+  onOpenStudio,
   onResetProgress,
   muted,
   onToggleMute,
@@ -29,6 +38,7 @@ export function TitleScreen({
   bestNightCleared,
 }: TitleScreenProps) {
   const [heroIdx, setHeroIdx] = useState(0);
+  const [isAdmin] = useState<boolean>(hasAdminQueryFlag);
   const unlockedMaxNight = Math.min(5, bestNightCleared + 1);
 
   const heroFrames = [
@@ -79,14 +89,26 @@ export function TitleScreen({
 
       {/* Top right utility buttons */}
       <div className="absolute right-6 top-6 z-30 flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => onPreviewJumpscare()}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-[#dc2626]/55 bg-[#2a0a0a]/75 px-3.5 text-xs font-medium text-[#fca5a5] hover:border-[#ef4444] hover:bg-[#420d0d]/90 transition-colors cursor-pointer"
-        >
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Test Jumpscare</span>
-        </button>
+        {isAdmin && onOpenStudio && (
+          <button
+            type="button"
+            onClick={onOpenStudio}
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-white/25 bg-black/55 px-3.5 text-xs font-medium text-white/90 hover:border-white/60 hover:bg-black/80 transition-colors cursor-pointer"
+          >
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>All Suits</span>
+          </button>
+        )}
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => onPreviewJumpscare()}
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-[#dc2626]/55 bg-[#2a0a0a]/75 px-3.5 text-xs font-medium text-[#fca5a5] hover:border-[#ef4444] hover:bg-[#420d0d]/90 transition-colors cursor-pointer"
+          >
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Test Jumpscare</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onToggleMute}
