@@ -1,3 +1,6 @@
+import { CreepyThemePlayer, type ThemeMode } from './creepyTheme';
+import type { AnimatronicId } from './types';
+
 /**
  * Procedural Web Audio API horror soundscape for Five Nights of Dustin.
  * Unlocks cleanly on first user interaction; zero external audio dependencies.
@@ -12,6 +15,9 @@ export class SoundEngine {
   private musicBoxTimer: number | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private screamDistortionCurve: Float32Array<ArrayBuffer> | null = null;
+  private themePlayer = new CreepyThemePlayer();
+  private desiredThemeMode: ThemeMode = 'off';
+  private desiredThemeTension = 1;
 
   public unlock(): void {
     if (!this.ctx) {
@@ -30,6 +36,18 @@ export class SoundEngine {
     if (!this.ambientStarted && this.ctx && this.masterGain) {
       this.startAmbientLoop();
     }
+    if (this.ctx && this.masterGain) {
+      this.themePlayer.attach(this.ctx, this.masterGain);
+      if (this.desiredThemeMode !== 'off') {
+        this.themePlayer.setMode(this.desiredThemeMode, this.desiredThemeTension);
+      }
+    }
+  }
+
+  public setThemeMusic(mode: ThemeMode, tension = 1): void {
+    this.desiredThemeMode = mode;
+    this.desiredThemeTension = tension;
+    this.themePlayer.setMode(mode, tension);
   }
 
   public setMuted(mute: boolean): void {
@@ -352,6 +370,8 @@ export class SoundEngine {
   }
 
   public playPowerDown(): void {
+    this.desiredThemeMode = 'off';
+    this.themePlayer.setMode('off');
     if (!this.ctx || !this.masterGain) return;
     const t = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
@@ -409,19 +429,19 @@ export class SoundEngine {
   }
 
   private createClipCurve(drive: number): Float32Array<ArrayBuffer> {
-    const samples = 2048;
-    const buffer = new ArrayBuffer(samples * Float32Array.BYTES_PER_ELEMENT);
-    const curve = new Float32Array(buffer);
-    for (let i = 0; i < samples; i++) {
-      const x = (i * 2) / samples - 1;
-      // Asymmetric fuzz + hard clipping for raw blown-speaker horror scream texture
-      const biased = x + 0.08 * x * x;
-      curve[i] = Math.tanh(biased * drive);
+    const ab = new ArrayBuffer(2048 * Float32Array.BYTES_PER_ELEMENT);
+    const curve = new Float32Array(ab);
+    for (let i = 0; i < 2048; i++) {
+      const x = (i * 2) / 2048 - 1;
+      const y = x + 0.08 * x * x;
+      curve[i] = Math.tanh(y * drive);
     }
     return curve;
   }
 
-  public playJumpscare(who: 'dustin' | 'stalker' | 'chicken' | 'watcher' | 'golden' | 'outage' = 'dustin'): void {
+  public playJumpscare(who: AnimatronicId | 'outage' = 'dustin'): void {
+    this.desiredThemeMode = 'off';
+    this.themePlayer.stopImmediate();
     this.stopMusicBox();
     this.setOfficeAmbient(false);
     this.setLightBuzz(false);
@@ -429,9 +449,7 @@ export class SoundEngine {
 
     const ctx = this.ctx;
     const t = ctx.currentTime;
-
-    // Slight pitch & grit tuning per animatronic while preserving the unmistakable classic FNaF shock scream
-    const pitchScale =
+    const pitch =
       who === 'watcher'
         ? 1.12
         : who === 'chicken'
@@ -442,45 +460,42 @@ export class SoundEngine {
         ? 0.92
         : who === 'outage'
         ? 0.95
-        : 1.0;
+        : 1;
 
-    // Brickwall safety limiter so the shock scream hits maximally loud without digital harshness on output
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.setValueAtTime(-10, t);
-    limiter.knee.setValueAtTime(4, t);
-    limiter.ratio.setValueAtTime(16, t);
-    limiter.attack.setValueAtTime(0.001, t);
-    limiter.release.setValueAtTime(0.14, t);
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-10, t);
+    comp.knee.setValueAtTime(4, t);
+    comp.ratio.setValueAtTime(16, t);
+    comp.attack.setValueAtTime(0.001, t);
+    comp.release.setValueAtTime(0.14, t);
 
-    const screamBus = ctx.createGain();
-    screamBus.gain.setValueAtTime(1.45, t);
-    screamBus.gain.setValueAtTime(1.38, t + 0.85);
-    screamBus.gain.exponentialRampToValueAtTime(0.001, t + 1.68);
+    const masterScreamGain = ctx.createGain();
+    masterScreamGain.gain.setValueAtTime(1.45, t);
+    masterScreamGain.gain.setValueAtTime(1.38, t + 0.85);
+    masterScreamGain.gain.exponentialRampToValueAtTime(0.001, t + 1.68);
 
-    const screamShaper = ctx.createWaveShaper();
-    screamShaper.curve = this.screamDistortionCurve ?? this.createClipCurve(42);
-    screamShaper.oversample = '2x';
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.screamDistortionCurve ?? this.createClipCurve(42);
+    shaper.oversample = '2x';
 
-    // Broken-speaker mechanical shudder LFO (~29 Hz amplitude stutter characteristic of classic FNaF scream)
-    const tremoloGain = ctx.createGain();
-    tremoloGain.gain.setValueAtTime(0.84, t);
-    const tremoloLfo = ctx.createOscillator();
-    tremoloLfo.type = 'sawtooth';
-    tremoloLfo.frequency.setValueAtTime(29, t);
-    tremoloLfo.frequency.linearRampToValueAtTime(21, t + 1.45);
-    const tremoloDepth = ctx.createGain();
-    tremoloDepth.gain.value = 0.24;
-    tremoloLfo.connect(tremoloDepth);
-    tremoloDepth.connect(tremoloGain.gain);
-    tremoloLfo.start(t);
-    tremoloLfo.stop(t + 1.7);
+    const amGain = ctx.createGain();
+    amGain.gain.setValueAtTime(0.84, t);
+    const amOsc = ctx.createOscillator();
+    amOsc.type = 'sawtooth';
+    amOsc.frequency.setValueAtTime(29, t);
+    amOsc.frequency.linearRampToValueAtTime(21, t + 1.45);
+    const amDepth = ctx.createGain();
+    amDepth.gain.value = 0.24;
+    amOsc.connect(amDepth);
+    amDepth.connect(amGain.gain);
+    amOsc.start(t);
+    amOsc.stop(t + 1.7);
 
-    screamShaper.connect(tremoloGain);
-    tremoloGain.connect(screamBus);
-    screamBus.connect(limiter);
-    limiter.connect(this.masterGain);
+    shaper.connect(amGain);
+    amGain.connect(masterScreamGain);
+    masterScreamGain.connect(comp);
+    comp.connect(this.masterGain);
 
-    // 1. Explosive impact slam + sub chest-punch at t=0 for immediate jump-factor
     const slamOsc = ctx.createOscillator();
     slamOsc.type = 'triangle';
     slamOsc.frequency.setValueAtTime(185, t);
@@ -489,119 +504,112 @@ export class SoundEngine {
     slamGain.gain.setValueAtTime(1.3, t);
     slamGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
     slamOsc.connect(slamGain);
-    slamGain.connect(limiter);
+    slamGain.connect(comp);
     slamOsc.start(t);
     slamOsc.stop(t + 0.3);
 
-    // 2. Dual FM-ripped vocal cord shriek feeding three open-mouth scream formants (F1/F2/F3)
-    const vocalSource = ctx.createGain();
-    vocalSource.gain.value = 0.9;
+    const voiceMix = ctx.createGain();
+    voiceMix.gain.value = 0.9;
 
-    const screamCarriers = [
-      { base: 510 * pitchScale, peak: 690 * pitchScale, end: 430 * pitchScale, type: 'sawtooth' as OscillatorType, gain: 0.65 },
-      { base: 765 * pitchScale, peak: 1020 * pitchScale, end: 640 * pitchScale, type: 'sawtooth' as OscillatorType, gain: 0.55 },
-      { base: 1140 * pitchScale, peak: 1490 * pitchScale, end: 980 * pitchScale, type: 'square' as OscillatorType, gain: 0.38 },
+    const voices: Array<{
+      base: number;
+      peak: number;
+      end: number;
+      type: OscillatorType;
+      gain: number;
+    }> = [
+      { base: 510 * pitch, peak: 690 * pitch, end: 430 * pitch, type: 'sawtooth', gain: 0.65 },
+      { base: 765 * pitch, peak: 1020 * pitch, end: 640 * pitch, type: 'sawtooth', gain: 0.55 },
+      { base: 1140 * pitch, peak: 1490 * pitch, end: 980 * pitch, type: 'square', gain: 0.38 },
     ];
 
-    // Harsh FM throat-rip modulator (makes sawtooths sound like a torn, screaming vocal tract + metal servo)
-    const fmMod = ctx.createOscillator();
-    fmMod.type = 'sawtooth';
-    fmMod.frequency.setValueAtTime(98 * pitchScale, t);
-    fmMod.frequency.linearRampToValueAtTime(134 * pitchScale, t + 0.16);
-    fmMod.frequency.linearRampToValueAtTime(64 * pitchScale, t + 1.5);
-    const fmIndex = ctx.createGain();
-    fmIndex.gain.setValueAtTime(240, t);
-    fmIndex.gain.linearRampToValueAtTime(110, t + 1.5);
-    fmMod.connect(fmIndex);
-    fmMod.start(t);
-    fmMod.stop(t + 1.65);
+    const fmOsc = ctx.createOscillator();
+    fmOsc.type = 'sawtooth';
+    fmOsc.frequency.setValueAtTime(98 * pitch, t);
+    fmOsc.frequency.linearRampToValueAtTime(134 * pitch, t + 0.16);
+    fmOsc.frequency.linearRampToValueAtTime(64 * pitch, t + 1.5);
+    const fmDepth = ctx.createGain();
+    fmDepth.gain.setValueAtTime(240, t);
+    fmDepth.gain.linearRampToValueAtTime(110, t + 1.5);
+    fmOsc.connect(fmDepth);
+    fmOsc.start(t);
+    fmOsc.stop(t + 1.65);
 
-    screamCarriers.forEach((c) => {
+    voices.forEach((v) => {
       const osc = ctx.createOscillator();
-      osc.type = c.type;
-      osc.frequency.setValueAtTime(c.base, t);
-      osc.frequency.exponentialRampToValueAtTime(c.peak, t + 0.085);
-      osc.frequency.linearRampToValueAtTime(c.peak * 0.93, t + 0.42);
-      osc.frequency.exponentialRampToValueAtTime(c.end, t + 1.55);
-      fmIndex.connect(osc.frequency);
+      osc.type = v.type;
+      osc.frequency.setValueAtTime(v.base, t);
+      osc.frequency.exponentialRampToValueAtTime(v.peak, t + 0.085);
+      osc.frequency.linearRampToValueAtTime(v.peak * 0.93, t + 0.42);
+      osc.frequency.exponentialRampToValueAtTime(v.end, t + 1.55);
+      fmDepth.connect(osc.frequency);
 
-      const cg = ctx.createGain();
-      cg.gain.setValueAtTime(c.gain, t);
-      cg.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
-      osc.connect(cg);
-      cg.connect(vocalSource);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(v.gain, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+      osc.connect(g);
+      g.connect(voiceMix);
       osc.start(t);
       osc.stop(t + 1.65);
     });
 
-    // Open-mouth "AAAHHH" scream formant resonators routed into the heavy clipping shaper
-    const formants = [
+    [
       { freqStart: 860, freqEnd: 680, Q: 3.4, gain: 1.1 },
       { freqStart: 1850, freqEnd: 1520, Q: 4.2, gain: 1.25 },
       { freqStart: 3150, freqEnd: 2450, Q: 3.8, gain: 0.95 },
-    ];
-    formants.forEach((fm) => {
+    ].forEach((band) => {
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(fm.freqStart * pitchScale, t);
-      bp.frequency.exponentialRampToValueAtTime(fm.freqEnd * pitchScale, t + 1.45);
-      bp.Q.value = fm.Q;
-
-      const fg = ctx.createGain();
-      fg.gain.value = fm.gain;
-      vocalSource.connect(bp);
-      bp.connect(fg);
-      fg.connect(screamShaper);
+      bp.frequency.setValueAtTime(band.freqStart * pitch, t);
+      bp.frequency.exponentialRampToValueAtTime(band.freqEnd * pitch, t + 1.45);
+      bp.Q.value = band.Q;
+      const g = ctx.createGain();
+      g.gain.value = band.gain;
+      voiceMix.connect(bp);
+      bp.connect(g);
+      g.connect(shaper);
     });
 
-    // 3. Intermodulated high-frequency robotic static screech (routed INTO screamShaper so noise + voice crunch together)
-    const staticNoise = ctx.createBufferSource();
-    staticNoise.buffer = this.noiseBuffer;
-    const staticFilter = ctx.createBiquadFilter();
-    staticFilter.type = 'bandpass';
-    staticFilter.frequency.setValueAtTime(2600, t);
-    staticFilter.frequency.exponentialRampToValueAtTime(1450, t + 1.45);
-    staticFilter.Q.value = 0.9;
-    const staticGain = ctx.createGain();
-    staticGain.gain.setValueAtTime(1.15, t);
-    staticGain.gain.setValueAtTime(0.85, t + 0.7);
-    staticGain.gain.exponentialRampToValueAtTime(0.001, t + 1.55);
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = this.noiseBuffer;
+    const noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(2600, t);
+    noiseFilter.frequency.exponentialRampToValueAtTime(1450, t + 1.45);
+    noiseFilter.Q.value = 0.9;
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(1.15, t);
+    noiseGain.gain.setValueAtTime(0.85, t + 0.7);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 1.55);
+    noiseSrc.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(shaper);
+    noiseSrc.start(t);
+    noiseSrc.stop(t + 1.6);
 
-    staticNoise.connect(staticFilter);
-    staticFilter.connect(staticGain);
-    staticGain.connect(screamShaper);
-    staticNoise.start(t);
-    staticNoise.stop(t + 1.6);
+    const screechOsc = ctx.createOscillator();
+    screechOsc.type = 'sawtooth';
+    screechOsc.frequency.setValueAtTime(1950 * pitch, t);
+    screechOsc.frequency.exponentialRampToValueAtTime(2720 * pitch, t + 0.09);
+    screechOsc.frequency.exponentialRampToValueAtTime(1480 * pitch, t + 1.3);
+    fmDepth.connect(screechOsc.frequency);
+    const screechFilter = ctx.createBiquadFilter();
+    screechFilter.type = 'bandpass';
+    screechFilter.frequency.value = 2450;
+    screechFilter.Q.value = 2.2;
+    const screechGain = ctx.createGain();
+    screechGain.gain.setValueAtTime(0.45, t);
+    screechGain.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
+    screechOsc.connect(screechFilter);
+    screechFilter.connect(screechGain);
+    screechGain.connect(shaper);
+    screechOsc.start(t);
+    screechOsc.stop(t + 1.4);
 
-    // 4. Piercing high robotic shriek whistle peak (~2.1kHz-3.2kHz metallic shriek)
-    const whistle = ctx.createOscillator();
-    whistle.type = 'sawtooth';
-    whistle.frequency.setValueAtTime(1950 * pitchScale, t);
-    whistle.frequency.exponentialRampToValueAtTime(2720 * pitchScale, t + 0.09);
-    whistle.frequency.exponentialRampToValueAtTime(1480 * pitchScale, t + 1.3);
-    fmIndex.connect(whistle.frequency);
-
-    const whistleFilter = ctx.createBiquadFilter();
-    whistleFilter.type = 'bandpass';
-    whistleFilter.frequency.value = 2450;
-    whistleFilter.Q.value = 2.2;
-
-    const whistleGain = ctx.createGain();
-    whistleGain.gain.setValueAtTime(0.45, t);
-    whistleGain.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
-
-    whistle.connect(whistleFilter);
-    whistleFilter.connect(whistleGain);
-    whistleGain.connect(screamShaper);
-    whistle.start(t);
-    whistle.stop(t + 1.4);
-
-    // 5. Guttural snarl / demonic low growl underneath (fits the drooling fanged boy inside the suit)
     const growl = ctx.createOscillator();
     growl.type = 'sawtooth';
-    growl.frequency.setValueAtTime(102 * pitchScale, t);
-    growl.frequency.exponentialRampToValueAtTime(58 * pitchScale, t + 1.5);
-
+    growl.frequency.setValueAtTime(102 * pitch, t);
+    growl.frequency.exponentialRampToValueAtTime(58 * pitch, t + 1.5);
     const growlLfo = ctx.createOscillator();
     growlLfo.type = 'square';
     growlLfo.frequency.value = 34;
@@ -609,19 +617,16 @@ export class SoundEngine {
     growlLfoGain.gain.value = 28;
     growlLfo.connect(growlLfoGain);
     growlLfoGain.connect(growl.frequency);
-
     const growlFilter = ctx.createBiquadFilter();
     growlFilter.type = 'lowpass';
     growlFilter.frequency.setValueAtTime(680, t);
     growlFilter.frequency.exponentialRampToValueAtTime(210, t + 1.5);
-
     const growlGain = ctx.createGain();
     growlGain.gain.setValueAtTime(0.75, t);
     growlGain.gain.exponentialRampToValueAtTime(0.001, t + 1.55);
-
     growl.connect(growlFilter);
     growlFilter.connect(growlGain);
-    growlGain.connect(limiter);
+    growlGain.connect(comp);
     growl.start(t);
     growlLfo.start(t);
     growl.stop(t + 1.6);
@@ -629,6 +634,8 @@ export class SoundEngine {
   }
 
   public playVictoryChime(): void {
+    this.desiredThemeMode = 'off';
+    this.themePlayer.setMode('off');
     this.stopMusicBox();
     this.setOfficeAmbient(false);
     this.setLightBuzz(false);

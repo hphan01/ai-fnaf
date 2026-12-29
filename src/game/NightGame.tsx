@@ -157,12 +157,35 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     stateRef.current.activeCam = activeCam;
   }, [gameState, selectedNight, leftDoorClosed, rightDoorClosed, leftLightOn, rightLightOn, camOpen, activeCam]);
 
+  // Unlock Web Audio on first user interaction anywhere in the lobby or game
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      soundEngine.unlock();
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, []);
+
+  // Keep creepy lobby theme music strictly on the title screen
+  useEffect(() => {
+    if (gameState === 'TITLE_MENU') {
+      soundEngine.setThemeMusic('lobby', 1);
+    } else {
+      soundEngine.setThemeMusic('off');
+    }
+  }, [gameState]);
+
   // Clean up audio and pending outage timers on unmount
   useEffect(() => {
     return () => {
       if (outageMusicTimerRef.current !== null) {
         window.clearTimeout(outageMusicTimerRef.current);
       }
+      soundEngine.setThemeMusic('off');
       soundEngine.stopMusicBox();
       soundEngine.setOfficeAmbient(false);
       soundEngine.setLightBuzz(false);
@@ -203,6 +226,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
       outageMusicTimerRef.current = null;
     }
     soundEngine.unlock();
+    soundEngine.setThemeMusic('off');
     soundEngine.stopMusicBox();
     soundEngine.setLightBuzz(false);
 
