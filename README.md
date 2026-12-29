@@ -84,3 +84,4 @@ Note: The root `index.html` is the Vite source entry point for `npm run dev` (it
 - Turning on a hallway light automatically switches off the opposite light, and opening the cameras turns off both hallway lights.
 - Closing a blast door completely blocks hallway light behind it.
 - Your highest cleared night is saved automatically in your browser's `localStorage`.
+- https://hphan01.github.io/ai-fnaf/
