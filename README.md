@@ -2,6 +2,30 @@
 
 A cel-shaded survival horror night-shift game. Survive five escalating nights from **12:00 AM to 6:00 AM** by monitoring security cameras, conserving power, and locking the left and right blast doors before the suits reach the office.
 
+## Running Locally
+
+### Quickest (no server or install needed)
+
+Open **`play.html`** directly in your browser (double-click it from the repo root). It uses the prebuilt `game-bundle/` scripts and `./src/assets/` images, so it works offline right out of the repo.
+
+### Built `dist/index.html`
+
+```bash
+npm install
+npm run build
+```
+
+Then open **`dist/index.html`** directly in your browser (double-click works — no dev server required).
+
+### Dev Server
+
+```bash
+npm install
+npm run dev
+```
+
+Note: The root `index.html` is the Vite source entry point for `npm run dev` (it loads uncompiled TypeScript/JSX), so double-clicking root `index.html` will show a blank page — use **`play.html`** or **`dist/index.html`** instead.
+
 ## Controls
 
 ### Office & Security System

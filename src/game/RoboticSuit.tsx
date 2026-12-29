@@ -280,6 +280,10 @@ export function RoboticSuit({
   const contour = SUIT_CONTOURS[resolvedVariant];
   const lighting = roomTone ? ROOM_LIGHTING[roomTone] : null;
 
+  const isFileProtocol =
+    typeof window !== 'undefined' && window.location.protocol === 'file:';
+  const showMaskOverlays = Boolean(lighting && !isFileProtocol);
+
   const maskStyle: CSSProperties = {
     maskImage: `url("${src}")`,
     WebkitMaskImage: `url("${src}")`,
@@ -308,7 +312,7 @@ export function RoboticSuit({
             style={lighting ? { filter: lighting.filter } : undefined}
             className={`max-h-full max-w-full h-auto w-auto object-contain ${imgClassName}`}
           />
-          {lighting && (
+          {showMaskOverlays && lighting && (
             <div
               aria-hidden="true"
               style={{ ...maskStyle, background: lighting.shadeOverlay }}
@@ -406,7 +410,7 @@ export function RoboticSuit({
         />
 
         {/* SILHOUETTE-MASKED ROOM AMBIENT OCCLUSION & FLOOR SHADOW GRADIENT */}
-        {lighting && (
+        {showMaskOverlays && lighting && (
           <>
             <div
               aria-hidden="true"

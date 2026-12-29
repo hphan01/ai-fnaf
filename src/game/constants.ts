@@ -1,39 +1,49 @@
 import type { CamId, CameraDef, NightConfig } from './types';
 
-export const OFFICE_IMG = '/src/assets/images/office_panorama_1798571973244.jpg';
-export const BLAST_DOOR_IMG = '/src/assets/images/blast_door_steel_tex_1798573953779.jpg';
+export const OFFICE_IMG = './src/assets/images/office_panorama_1798571973244.jpg';
+export const BLAST_DOOR_IMG = './src/assets/images/blast_door_steel_tex_1798573953779.jpg';
+
+export const CUTOUT_SPRITES = {
+  bearRust: './src/assets/cutouts/bear_rust.png',
+  bearGolden: './src/assets/cutouts/bear_golden.png',
+  bunnyIndigo: './src/assets/cutouts/bunny_indigo.png',
+  bunnyMoss: './src/assets/cutouts/bunny_moss.png',
+  chickenYellow: './src/assets/cutouts/chicken_yellow.png',
+  foxCrimson: './src/assets/cutouts/fox_crimson.png',
+  portrait: './src/assets/cutouts/portrait.png',
+};
 
 export const RAW_SPRITES = {
-  bearRust: '/src/assets/images/bear_rust_connected_1798573260363.jpg',
-  bearGolden: '/src/assets/images/bear_golden_connected_1798573261414.jpg',
-  bunnyIndigo: '/src/assets/images/bunny_indigo_connected_1798573262582.jpg',
-  bunnyMoss: '/src/assets/images/bunny_moss_empty_sitting_1798574423086.jpg',
-  chickenYellow: '/src/assets/images/chicken_yellow_connected_1798573521778.jpg',
-  foxCrimson: '/src/assets/images/fox_crimson_connected_1798573520761.jpg',
-  jumpscareBear: '/src/assets/images/jumpscare_bear_scary_1798572327228.jpg',
-  jumpscareBunny: '/src/assets/images/jumpscare_bunny_scary_1798572326043.jpg',
-  jumpscareBearGrab: '/src/assets/images/jumpscare_bear_grab_1798572682542.jpg',
-  jumpscareBunnyGrab: '/src/assets/images/jumpscare_bunny_grab_1798572683956.jpg',
-  jumpscareRustGrab: '/src/assets/images/js_bear_rust_drool_1798574613004.jpg',
-  jumpscareBunnyDroolGrab: '/src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
-  jumpscareChickenGrab: '/src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
-  jumpscareFoxGrab: '/src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
-  jumpscareGoldenGrab: '/src/assets/images/js_bear_golden_drool_1798574618559.jpg',
-  jumpscareBlackoutGrab: '/src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
-  portrait: '/src/assets/images/cel_shaded_bear_portrait_1798571689921.jpg',
+  bearRust: './src/assets/images/bear_rust_connected_1798573260363.jpg',
+  bearGolden: './src/assets/images/bear_golden_connected_1798573261414.jpg',
+  bunnyIndigo: './src/assets/images/bunny_indigo_connected_1798573262582.jpg',
+  bunnyMoss: './src/assets/images/bunny_moss_empty_sitting_1798574423086.jpg',
+  chickenYellow: './src/assets/images/chicken_yellow_connected_1798573521778.jpg',
+  foxCrimson: './src/assets/images/fox_crimson_connected_1798573520761.jpg',
+  jumpscareBear: './src/assets/images/jumpscare_bear_scary_1798572327228.jpg',
+  jumpscareBunny: './src/assets/images/jumpscare_bunny_scary_1798572326043.jpg',
+  jumpscareBearGrab: './src/assets/images/jumpscare_bear_grab_1798572682542.jpg',
+  jumpscareBunnyGrab: './src/assets/images/jumpscare_bunny_grab_1798572683956.jpg',
+  jumpscareRustGrab: './src/assets/images/js_bear_rust_drool_1798574613004.jpg',
+  jumpscareBunnyDroolGrab: './src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
+  jumpscareChickenGrab: './src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
+  jumpscareFoxGrab: './src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
+  jumpscareGoldenGrab: './src/assets/images/js_bear_golden_drool_1798574618559.jpg',
+  jumpscareBlackoutGrab: './src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
+  portrait: './src/assets/images/cel_shaded_bear_portrait_1798571689921.jpg',
 };
 
 export const CAM_IMAGES = {
-  stage: '/src/assets/images/cam_show_stage_1798571975171.jpg',
-  dining: '/src/assets/images/cam_dining_hall_1798571975459.jpg',
-  cove: '/src/assets/images/cam_pirate_cove_1798571976565.jpg',
-  westHall: '/src/assets/images/cam_west_hall_1798571974324.jpg',
-  westCorner: '/src/assets/images/cam_west_corner_unique_1798573517482.jpg',
-  eastHall: '/src/assets/images/cam_east_hall_unique_1798573515330.jpg',
-  eastCorner: '/src/assets/images/cam_east_corner_unique_1798573952567.jpg',
-  backstage: '/src/assets/images/cam_backstage_1798571977636.jpg',
-  restrooms: '/src/assets/images/cam_restrooms_unique_1798573515105.jpg',
-  supplyCloset: '/src/assets/images/cam_supply_closet_unique_1798573515601.jpg',
+  stage: './src/assets/images/cam_show_stage_1798571975171.jpg',
+  dining: './src/assets/images/cam_dining_hall_1798571975459.jpg',
+  cove: './src/assets/images/cam_pirate_cove_1798571976565.jpg',
+  westHall: './src/assets/images/cam_west_hall_1798571974324.jpg',
+  westCorner: './src/assets/images/cam_west_corner_unique_1798573517482.jpg',
+  eastHall: './src/assets/images/cam_east_hall_unique_1798573515330.jpg',
+  eastCorner: './src/assets/images/cam_east_corner_unique_1798573952567.jpg',
+  backstage: './src/assets/images/cam_backstage_1798571977636.jpg',
+  restrooms: './src/assets/images/cam_restrooms_unique_1798573515105.jpg',
+  supplyCloset: './src/assets/images/cam_supply_closet_unique_1798573515601.jpg',
 };
 
 /** Authentic FNaF 1 camera roster & schematic map button positions */

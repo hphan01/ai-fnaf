@@ -1,9 +1,9 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { processGameAsset } from '../utils/canvasExport';
 import { CameraMonitor } from './CameraMonitor';
 import {
   CHICKEN_PATH,
+  CUTOUT_SPRITES,
   DUSTIN_PATH,
   NIGHT_CONFIGS,
   RAW_SPRITES,
@@ -44,13 +44,13 @@ const INITIAL_LOCATIONS: AnimatronicLocations = {
 };
 
 export function NightGame({ onOpenStudio }: NightGameProps) {
-  const [cutouts, setCutouts] = useState<CutoutSet>({
-    bearRust: RAW_SPRITES.bearRust,
-    bearGolden: RAW_SPRITES.bearGolden,
-    bunnyIndigo: RAW_SPRITES.bunnyIndigo,
-    bunnyMoss: RAW_SPRITES.bunnyMoss,
-    chickenYellow: RAW_SPRITES.chickenYellow,
-    foxCrimson: RAW_SPRITES.foxCrimson,
+  const [cutouts] = useState<CutoutSet>({
+    bearRust: CUTOUT_SPRITES.bearRust,
+    bearGolden: CUTOUT_SPRITES.bearGolden,
+    bunnyIndigo: CUTOUT_SPRITES.bunnyIndigo,
+    bunnyMoss: CUTOUT_SPRITES.bunnyMoss,
+    chickenYellow: CUTOUT_SPRITES.chickenYellow,
+    foxCrimson: CUTOUT_SPRITES.foxCrimson,
     jumpscareBear: RAW_SPRITES.jumpscareBear,
     jumpscareBunny: RAW_SPRITES.jumpscareBunny,
     jumpscareBearGrab: RAW_SPRITES.jumpscareBearGrab,
@@ -61,7 +61,7 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
     jumpscareFoxGrab: RAW_SPRITES.jumpscareFoxGrab,
     jumpscareGoldenGrab: RAW_SPRITES.jumpscareGoldenGrab,
     jumpscareBlackoutGrab: RAW_SPRITES.jumpscareBlackoutGrab,
-    portrait: RAW_SPRITES.portrait,
+    portrait: CUTOUT_SPRITES.portrait,
   });
 
   const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
@@ -144,92 +144,6 @@ export function NightGame({ onOpenStudio }: NightGameProps) {
 
   const outageMusicTimerRef = useRef<number | null>(null);
   const previewScareIdxRef = useRef(0);
-
-  // Pre-process clean transparent cutouts for the 4 scary bear/bunny full-body suits once on mount
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      processGameAsset(RAW_SPRITES.bearRust, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.bearGolden, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.bunnyIndigo, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.bunnyMoss, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.chickenYellow, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.foxCrimson, {
-        removeBackground: true,
-        tolerance: 32,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 900,
-      }),
-      processGameAsset(RAW_SPRITES.portrait, {
-        removeBackground: true,
-        tolerance: 30,
-        trimWhiteHalo: false,
-        cropToContent: true,
-        maxDimension: 720,
-      }),
-    ])
-      .then(([bearRust, bearGolden, bunnyIndigo, bunnyMoss, chickenYellow, foxCrimson, portrait]) => {
-        if (active) {
-          setCutouts({
-            bearRust: bearRust.dataUrl,
-            bearGolden: bearGolden.dataUrl,
-            bunnyIndigo: bunnyIndigo.dataUrl,
-            bunnyMoss: bunnyMoss.dataUrl,
-            chickenYellow: chickenYellow.dataUrl,
-            foxCrimson: foxCrimson.dataUrl,
-            jumpscareBear: RAW_SPRITES.jumpscareBear,
-            jumpscareBunny: RAW_SPRITES.jumpscareBunny,
-            jumpscareBearGrab: RAW_SPRITES.jumpscareBearGrab,
-            jumpscareBunnyGrab: RAW_SPRITES.jumpscareBunnyGrab,
-            jumpscareRustGrab: RAW_SPRITES.jumpscareRustGrab,
-            jumpscareBunnyDroolGrab: RAW_SPRITES.jumpscareBunnyDroolGrab,
-            jumpscareChickenGrab: RAW_SPRITES.jumpscareChickenGrab,
-            jumpscareFoxGrab: RAW_SPRITES.jumpscareFoxGrab,
-            jumpscareGoldenGrab: RAW_SPRITES.jumpscareGoldenGrab,
-            jumpscareBlackoutGrab: RAW_SPRITES.jumpscareBlackoutGrab,
-            portrait: portrait.dataUrl,
-          });
-        }
-      })
-      .catch(() => {
-        // Fallback to raw assets if canvas processing fails
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Keep stateRef synced
   useEffect(() => {
