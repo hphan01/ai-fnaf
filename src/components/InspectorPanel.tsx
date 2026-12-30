@@ -227,6 +227,8 @@ export function InspectorPanel({
           >
             {selectedAsset.src.toLowerCase().endsWith('.png')
               ? 'Download Original PNG'
+              : selectedAsset.src.toLowerCase().endsWith('.ico')
+              ? 'Download Original ICO'
               : 'Download Original JPG'}
           </button>
         </div>

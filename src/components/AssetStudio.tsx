@@ -159,7 +159,8 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
   };
 
   const handleDownloadOriginal = () => {
-    const ext = selectedAsset.src.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    const lower = selectedAsset.src.toLowerCase();
+    const ext = lower.endsWith('.png') ? 'png' : lower.endsWith('.ico') ? 'ico' : 'jpg';
     triggerDownload(selectedAsset.src, `${selectedAsset.filename}-original.${ext}`);
   };
 
@@ -183,7 +184,7 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
                 All suits &amp; game assets
               </h1>
               <p className="text-[15px] leading-relaxed text-[#525866]">
-                Browse all {GAME_ASSETS.length} sprites, PNG cutouts, jumpscares, office scenes, and CCTV camera feeds used in Five Nights of Dustin.
+                Browse all {GAME_ASSETS.length} sprites, PNG cutouts, jumpscares, office scenes, CCTV camera feeds, favicons, and share banners used in Five Nights of Dustin.
               </p>
             </div>
           </div>
@@ -283,7 +284,11 @@ export function AssetStudio({ onBackToGame }: AssetStudioProps) {
                   >
                     <div
                       className={`flex h-72 w-full items-center justify-center p-4 overflow-hidden ${
-                        isCutout ? 'checker-bg' : 'bg-[#e8eaed]'
+                        isCutout
+                          ? 'checker-bg'
+                          : item.category === 'branding' || item.category === 'jumpscares'
+                          ? 'bg-[#0b0d12]'
+                          : 'bg-[#e8eaed]'
                       }`}
                     >
                       <img

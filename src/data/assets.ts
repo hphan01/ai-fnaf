@@ -1,4 +1,10 @@
-export type AssetCategory = 'suits' | 'cutouts' | 'jumpscares' | 'cameras' | 'concepts';
+export type AssetCategory =
+  | 'suits'
+  | 'cutouts'
+  | 'jumpscares'
+  | 'cameras'
+  | 'branding'
+  | 'concepts';
 
 export interface GameAsset {
   id: string;
@@ -36,6 +42,7 @@ export const ASSET_CATEGORIES: Array<{ id: 'all' | AssetCategory; label: string 
   { id: 'cutouts', label: 'PNG Cutouts' },
   { id: 'jumpscares', label: 'Jumpscares' },
   { id: 'cameras', label: 'Office & Cams' },
+  { id: 'branding', label: 'Icons & Share' },
   { id: 'concepts', label: 'Concepts' },
 ];
 
@@ -566,7 +573,76 @@ export const GAME_ASSETS: GameAsset[] = [
   },
 
   // =========================================================================
-  // 5. ORIGINAL CONCEPT SPRITES
+  // 5. BRANDING, FAVICONS & SOCIAL SHARE THUMBNAILS
+  // =========================================================================
+  {
+    id: 'branding-og-share',
+    category: 'branding',
+    label: 'Social Share Banner',
+    role: 'OpenGraph & link preview thumbnail',
+    description:
+      'Widescreen 16:9 social link preview banner featuring Rusted Bear, Indigo Bunny, Crimson Fox, and the Five Nights of Dustin title.',
+    src: './og-share.jpg',
+    aspect: '16:9',
+    filename: 'og-share',
+    preserveBackdrop: true,
+    recommendedSizes: '1279 × 714 px · JPG',
+  },
+  {
+    id: 'branding-favicon-192',
+    category: 'branding',
+    label: 'App Icon (192×192)',
+    role: 'High-res browser & PWA favicon',
+    description:
+      'High-contrast rusted bear head icon with glowing crimson eyes used for high-DPI browser tabs and home-screen shortcuts.',
+    src: './favicon.png',
+    aspect: '1:1',
+    filename: 'favicon-192',
+    preserveBackdrop: true,
+    recommendedSizes: '192 × 192 px · PNG',
+  },
+  {
+    id: 'branding-apple-touch-icon',
+    category: 'branding',
+    label: 'Apple Touch Icon',
+    role: 'iOS home screen icon',
+    description:
+      '180×180 square mobile home-screen shortcut icon configured via apple-touch-icon.',
+    src: './apple-touch-icon.png',
+    aspect: '1:1',
+    filename: 'apple-touch-icon',
+    preserveBackdrop: true,
+    recommendedSizes: '180 × 180 px · PNG',
+  },
+  {
+    id: 'branding-favicon-32',
+    category: 'branding',
+    label: 'Tab Favicon (32×32)',
+    role: 'Standard desktop tab icon',
+    description:
+      'Compact 32×32 PNG browser tab icon optimized for crisp readability at small sizes.',
+    src: './favicon-32x32.png',
+    aspect: '1:1',
+    filename: 'favicon-32x32',
+    preserveBackdrop: true,
+    recommendedSizes: '32 × 32 px · PNG',
+  },
+  {
+    id: 'branding-favicon-ico',
+    category: 'branding',
+    label: 'Legacy Favicon (.ico)',
+    role: 'Multi-size ICO fallback',
+    description:
+      'Bundled 16×16 and 32×32 ICO favicon used for legacy browser compatibility and bookmarks.',
+    src: './favicon.ico',
+    aspect: '1:1',
+    filename: 'favicon',
+    preserveBackdrop: true,
+    recommendedSizes: '16 × 16 & 32 × 32 px · ICO',
+  },
+
+  // =========================================================================
+  // 6. ORIGINAL CONCEPT SPRITES
   // =========================================================================
   {
     id: 'full',

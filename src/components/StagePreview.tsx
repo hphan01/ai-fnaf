@@ -90,7 +90,7 @@ export function StagePreview({
               <img
                 key={`${asset.id}-${displaySrc.slice(0, 48)}`}
                 src={displaySrc}
-                alt={`${asset.label} — cel-shaded animatronic bear with boy face inside the mouth`}
+                alt={`${asset.label} — ${asset.role}`}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
                 className={`max-h-[420px] lg:max-h-[500px] w-auto object-contain select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)] ${motionClass}`}
