@@ -272,7 +272,7 @@ export const GAME_ASSETS: GameAsset[] = [
   },
 
   // =========================================================================
-  // 3. JUMPSCARES (ACTIVE DROOLING & FANGED GRABS + CLASSIC FRAMES)
+  // 3. JUMPSCARES (ACTIVE DROOLING GRABS + CLASSIC FRAMES)
   // =========================================================================
   {
     id: 'jumpscare-rust-drool',
@@ -280,8 +280,8 @@ export const GAME_ASSETS: GameAsset[] = [
     label: 'Rusted Bear Jumpscare',
     role: 'Active jumpscare · Right Door',
     description:
-      'Drooling, jagged-fanged widescreen jumpscare frame triggered when Rusted Bear breaches the right doorway.',
-    src: './src/assets/images/js_bear_rust_drool_1798574613004.jpg',
+      'Drooling, snarling widescreen jumpscare frame triggered when Rusted Bear breaches the right doorway.',
+    src: './src/assets/images/js_bear_rust_teeth_1798662634592.jpg',
     aspect: '16:9',
     filename: 'jumpscare-rusted-bear',
     preserveBackdrop: true,
@@ -293,8 +293,8 @@ export const GAME_ASSETS: GameAsset[] = [
     label: 'Indigo Bunny Jumpscare',
     role: 'Active jumpscare · Left Door',
     description:
-      'Drooling, fanged Indigo Bunny widescreen jumpscare triggered when the left doorway is left unguarded.',
-    src: './src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
+      'Drooling, snarling Indigo Bunny widescreen jumpscare triggered when the left doorway is left unguarded.',
+    src: './src/assets/images/js_bunny_indigo_teeth_1798662635919.jpg',
     aspect: '16:9',
     filename: 'jumpscare-indigo-bunny',
     preserveBackdrop: true,
@@ -306,8 +306,8 @@ export const GAME_ASSETS: GameAsset[] = [
     label: 'Yellow Chicken Jumpscare',
     role: 'Active jumpscare · Right Door',
     description:
-      'Fanged, snapping Yellow Chicken widescreen jumpscare frame when Yellow Chicken breaches the right flank.',
-    src: './src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
+      'Drooling, snapping Yellow Chicken widescreen jumpscare frame when Yellow Chicken breaches the right flank.',
+    src: './src/assets/images/js_chicken_yellow_teeth_1798662633781.jpg',
     aspect: '16:9',
     filename: 'jumpscare-yellow-chicken',
     preserveBackdrop: true,
@@ -319,8 +319,8 @@ export const GAME_ASSETS: GameAsset[] = [
     label: 'Crimson Fox Jumpscare',
     role: 'Active jumpscare · Pirate Cove',
     description:
-      'Lunging, fanged Crimson Fox widescreen jumpscare frame after sprinting down the West Hall.',
-    src: './src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
+      'Lunging, snarling Crimson Fox widescreen jumpscare frame after sprinting down the West Hall.',
+    src: './src/assets/images/js_fox_crimson_teeth_1798662635148.jpg',
     aspect: '16:9',
     filename: 'jumpscare-crimson-fox',
     preserveBackdrop: true,
@@ -332,8 +332,8 @@ export const GAME_ASSETS: GameAsset[] = [
     label: 'Golden Bear Jumpscare',
     role: 'Active jumpscare · Hallucination',
     description:
-      'Eerie fanged Golden Bear widescreen jumpscare triggered if you stare without raising the monitor.',
-    src: './src/assets/images/js_bear_golden_drool_1798574618559.jpg',
+      'Eerie snarling Golden Bear widescreen jumpscare triggered if you stare without raising the monitor.',
+    src: './src/assets/images/js_bear_golden_teeth_1798662637666.jpg',
     aspect: '16:9',
     filename: 'jumpscare-golden-bear',
     preserveBackdrop: true,
@@ -346,7 +346,7 @@ export const GAME_ASSETS: GameAsset[] = [
     role: 'Active jumpscare · Power Outage',
     description:
       'Pitch-black glowing-eyed Blackout Bear widescreen jumpscare triggered after battery power hits 0%.',
-    src: './src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
+    src: './src/assets/images/js_bear_blackout_teeth_1798662637238.jpg',
     aspect: '16:9',
     filename: 'jumpscare-blackout-bear',
     preserveBackdrop: true,

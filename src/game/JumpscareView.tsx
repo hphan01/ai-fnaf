@@ -159,7 +159,7 @@ export function JumpscareView({ killer, cutouts, onComplete }: JumpscareViewProp
         flash ? profile.flashBg : 'bg-[#030304]'
       }`}
     >
-      {/* Full-viewport unique drooling & fanged cel-shaded jumpscare */}
+      {/* Full-viewport unique drooling cel-shaded jumpscare */}
       <div
         className={`relative flex h-full w-full items-center justify-center transition-transform duration-100 motion-reduce:transform-none ${
           phase === 'grab' ? 'animate-grab-zoom' : 'animate-jumpscare'
@@ -167,7 +167,7 @@ export function JumpscareView({ killer, cutouts, onComplete }: JumpscareViewProp
       >
         <img
           src={profile.src}
-          alt={`${profile.label} snarling fanged jumpscare`}
+          alt={`${profile.label} snarling jumpscare`}
           draggable={false}
           referrerPolicy="no-referrer"
           style={{ transformOrigin: profile.lungeOrigin }}

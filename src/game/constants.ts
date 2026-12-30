@@ -24,12 +24,12 @@ export const RAW_SPRITES = {
   jumpscareBunny: './src/assets/images/jumpscare_bunny_scary_1798572326043.jpg',
   jumpscareBearGrab: './src/assets/images/jumpscare_bear_grab_1798572682542.jpg',
   jumpscareBunnyGrab: './src/assets/images/jumpscare_bunny_grab_1798572683956.jpg',
-  jumpscareRustGrab: './src/assets/images/js_bear_rust_drool_1798574613004.jpg',
-  jumpscareBunnyDroolGrab: './src/assets/images/js_bunny_indigo_drool_1798574615106.jpg',
-  jumpscareChickenGrab: './src/assets/images/js_chicken_yellow_drool_1798574615832.jpg',
-  jumpscareFoxGrab: './src/assets/images/js_fox_crimson_drool_1798574617292.jpg',
-  jumpscareGoldenGrab: './src/assets/images/js_bear_golden_drool_1798574618559.jpg',
-  jumpscareBlackoutGrab: './src/assets/images/js_bear_blackout_drool_1798574618441.jpg',
+  jumpscareRustGrab: './src/assets/images/js_bear_rust_teeth_1798662634592.jpg',
+  jumpscareBunnyDroolGrab: './src/assets/images/js_bunny_indigo_teeth_1798662635919.jpg',
+  jumpscareChickenGrab: './src/assets/images/js_chicken_yellow_teeth_1798662633781.jpg',
+  jumpscareFoxGrab: './src/assets/images/js_fox_crimson_teeth_1798662635148.jpg',
+  jumpscareGoldenGrab: './src/assets/images/js_bear_golden_teeth_1798662637666.jpg',
+  jumpscareBlackoutGrab: './src/assets/images/js_bear_blackout_teeth_1798662637238.jpg',
   portrait: './src/assets/images/cel_shaded_bear_portrait_1798571689921.jpg',
 };
 
